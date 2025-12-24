@@ -21,5 +21,5 @@ void startup_initialize_hardware() {
    SystemCoreClock = 48000000;
    initSysTick(SystemCoreClock / 1000); /* 1ms config */
    // Enable peripheral clocks
-   RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPCEN | RCC_IOPDEN);
+   RCC->PB2PCENR |= (RCC_IOPAEN | RCC_IOPCEN | RCC_IOPDEN);
 }
