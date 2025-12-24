@@ -1,0 +1,6 @@
+[submodule "dependencies/ch32v00x-system"]
+	path = dependencies/ch32v00x-system
+	url = https://github.com/armint/ch32v00x-system.git
+[submodule "dependencies/libArT"]
+	path = dependencies/libArT
+	url = https://github.com/armint/libart.git

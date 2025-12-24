@@ -1,0 +1,189 @@
+cmake_minimum_required(VERSION 3.20)
+
+Include(FetchContent)
+
+# Extract git revision
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/generate_version.cmake")
+
+project(ch32v00x-examples
+        LANGUAGES C CXX ASM
+        VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_BUILD}"
+)
+
+
+# Central build-config helpers (we will instantiate the interface after
+# all common option variables are defined below)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/BuildConfig.cmake)
+
+
+FetchContent_Declare(
+        etl
+        GIT_REPOSITORY https://github.com/ETLCPP/etl.git
+        GIT_TAG 20.41.7
+)
+
+FetchContent_MakeAvailable(etl)
+
+# Add our CMAKE modules folder
+list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CXX_DIALECT gnu)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED True)
+set(CMAKE_C_DIALECT gnu)
+
+#----------------------------------------------------------------------------------------------------#
+# ArT Library
+#----------------------------------------------------------------------------------------------------#
+# Ensure the art::core library is available for both firmware and tests.
+# Strategy (in order):
+# 1) Use existing target (superproject already added libArT)
+# 2) Use user-provided path: -DLIBART_SOURCE_DIR=/path/to/libArT
+# 3) Use local sibling if present (developer convenience)
+# 4) Use installed package: find_package(ArT CONFIG)
+# 5) Optionally fetch from VCS if -DLIBART_FETCH_URL is provided
+# Otherwise: fail with a helpful error
+
+include(FetchContent)
+
+set(_HAVE_LIBART OFF)
+if (TARGET art::core OR TARGET art-core)
+    set(_HAVE_LIBART ON)
+endif ()
+
+if (NOT _HAVE_LIBART)
+    if (LIBART_SOURCE_DIR AND EXISTS "${LIBART_SOURCE_DIR}/CMakeLists.txt")
+        # Explicit source dir provided by user/CI
+        add_subdirectory("${LIBART_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/libArT")
+        set(_HAVE_LIBART ON)
+    endif ()
+endif ()
+
+if (NOT _HAVE_LIBART)
+    # Local developer convenience: sibling checkout
+    if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/libArT/CMakeLists.txt")
+        add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/libArT" "${CMAKE_CURRENT_BINARY_DIR}/libArT")
+        set(_HAVE_LIBART ON)
+    endif ()
+endif ()
+
+if (NOT _HAVE_LIBART)
+    # Try an installed package that exports art::core
+    find_package(ArT CONFIG QUIET)
+    if (TARGET art::core OR TARGET art-core)
+        set(_HAVE_LIBART ON)
+    endif ()
+endif ()
+
+if (NOT _HAVE_LIBART)
+    # Optional fetch (only if a URL is explicitly provided)
+    if (LIBART_FETCH_URL)
+        set(_libart_fetch_tag "${LIBART_FETCH_TAG}")
+        if (NOT _libart_fetch_tag)
+            # Allow unpinned if user insists; recommend pinning in CI
+            set(_libart_fetch_tag "main")
+        endif ()
+        FetchContent_Declare(
+                libArT
+                GIT_REPOSITORY "${LIBART_FETCH_URL}"
+                GIT_TAG "${_libart_fetch_tag}"
+        )
+        FetchContent_MakeAvailable(libArT)
+        set(_HAVE_LIBART ON)
+    endif ()
+endif ()
+
+if (NOT _HAVE_LIBART)
+    message(FATAL_ERROR "libArT (art::core) not found. Provide one of: \n"
+            " - Pre-add the target in a superproject, or\n"
+            " - -DLIBART_SOURCE_DIR=/path/to/libArT, or\n"
+            " - Install a package that provides ArTConfig.cmake, or\n"
+            " - -DLIBART_FETCH_URL=<git url> [-DLIBART_FETCH_TAG=<tag/commit>]\n")
+endif ()
+
+
+if (NOT TARGET ch32v00x-system)
+    # Since the source dir is outside of this project tree, provide an explicit
+    # binary dir as required by CMake to avoid clobbering this build folder.
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-system" "${CMAKE_CURRENT_BINARY_DIR}/ch32v00x-system")
+endif ()
+
+
+# Our own include directories
+include_directories(
+        ${CMAKE_CURRENT_BINARY_DIR}
+        src
+)
+
+file(GLOB_RECURSE PROJECT_SOURCES
+        "src/*.c"
+        "src/*.cpp"
+)
+
+
+file(GLOB_RECURSE PROJECT_HEADERS
+        "src/*.h"
+        "src/*.hpp")
+
+IF (CMAKE_CROSSCOMPILING)
+
+    IF (NOT CMAKE_BUILD_TYPE)
+        SET(CMAKE_BUILD_TYPE Release)
+        MESSAGE(STATUS "CMAKE_BUILD_TYPE not set, using default: " ${CMAKE_BUILD_TYPE})
+    ENDIF ()
+
+    IF (NOT MCU)
+        SET(MCU "CH32V006")
+        MESSAGE(STATUS "No MCU specified, using default: " ${MCU})
+    ENDIF ()
+    
+    MESSAGE(STATUS "Building " ${PROJECT_NAME} " version " ${FIRMWARE_VERSION} " (" ${CMAKE_BUILD_TYPE} ") for board: " ${MCU})
+
+    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/output_files.cmake")
+
+
+    set(linkscript_dir ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-system/ldscripts)
+
+    set(PROJECT_DEFINES ARDUINOJSON_ENABLE_STD_STREAM=0 ARDUINOJSON_ENABLE_STD_STRING=0 ARDUINOJSON_ENABLE_STRING_VIEW=0 ARDUINOJSON_ENABLE_ARDUINO_STRING=0)
+    set(DEBUG_DEFINES DISABLE_WATCHDOG)
+
+    set(CXX_OPTIONS -fno-exceptions -fno-rtti -fno-use-cxa-atexit -Wno-volatile)
+    set(COMMON_OPTIONS -Os -ffunction-sections -fdata-sections -g -fno-common -fmessage-length=0 -fsigned-char -Werror=odr --specs=nano.specs --specs=nosys.specs)
+    set(C_OPTIONS -std=gnu11)
+    set(DEBUG_OPTIONS -Wall -Wextra -Og)
+    # Keep only generic, safe-to-propagate linker options in the central interface.
+    # Target-specific scripts like -Tmem-*.ld and -Tsections.ld remain on each target.
+    set(LINKER_OPTIONS -flto -Wl,-gc-sections --specs=nano.specs --specs=nosys.specs)
+
+    # Now instantiate the central build-config interface with the variables above
+    art_setup_build_config(art-build-config)
+
+    # If libArT is available (from any method), apply the same build config so it
+    # builds with consistent flags/defines in this build.
+    if (TARGET art-core)
+        art_apply_build_config(art-build-config art-core)
+    endif ()
+
+    # Configure compile options
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:${CXX_OPTIONS}>")
+    add_compile_options("$<$<COMPILE_LANGUAGE:C>:${C_OPTIONS}>")
+    add_compile_options("$<$<CONFIG:Debug>:${DEBUG_OPTIONS}>")
+
+    ### Clang-format related stuff ###
+    include(ClangFormat)
+
+    # Format the whole project
+    clangformat_setup(
+            ${PROJECT_SOURCES}
+            ${PROJECT_HEADERS}
+    )
+
+    ADD_CUSTOM_TARGET(${PROJECT_NAME}.S DEPENDS ${PROJECT_NAME}.elf COMMAND ${CMAKE_OBJDUMP} -C -d ${PROJECT_NAME}.elf > ${PROJECT_NAME}.S)
+
+    include(cmake/examples.cmake)
+
+    add_subdirectory(examples/blink)
+else ()
+endif ()
