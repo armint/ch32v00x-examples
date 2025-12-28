@@ -44,8 +44,8 @@ function(add_example name ADDITIONAL_SOURCES)
     ADD_DUMP_TARGET(${name}.elf)
     PRINT_SIZE_OF_TARGETS(${name}.elf)
 
-    set(HEX_FILE ${name}-${BOARD}-${CMAKE_BUILD_TYPE}-${FIRMWARE_VERSION}.hex)
-    set(BIN_FILE ${name}-${BOARD}-${CMAKE_BUILD_TYPE}-${FIRMWARE_VERSION}.bin)
+    set(HEX_FILE ${name}-${MCU}-${CMAKE_BUILD_TYPE}-${FIRMWARE_VERSION}.hex)
+    set(BIN_FILE ${name}-${MCU}-${CMAKE_BUILD_TYPE}-${FIRMWARE_VERSION}.bin)
 
     add_custom_command(TARGET ${name}.elf POST_BUILD
             COMMAND ${CMAKE_OBJCOPY} -Oihex $<TARGET_FILE:${name}.elf> ${name}.hex
