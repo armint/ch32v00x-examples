@@ -186,5 +186,7 @@ IF (CMAKE_CROSSCOMPILING)
 
     add_subdirectory(examples/blink)
     add_subdirectory(examples/basicdebugserial)
+    add_subdirectory(examples/connect_interrupt)
+    add_subdirectory(examples/debugserial)
 else ()
 endif ()

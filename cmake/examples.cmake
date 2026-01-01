@@ -1,5 +1,5 @@
 
-function(add_example name ADDITIONAL_SOURCES)
+function(add_example name)
     file(GLOB_RECURSE EXAMPLE_SOURCES
             "*.c"
             "*.cpp"
@@ -9,7 +9,7 @@ function(add_example name ADDITIONAL_SOURCES)
     add_executable(${name}.elf
             ${EXAMPLE_SOURCES}
             ${SYSTEM_SOURCES}
-            ${ADDITIONAL_SOURCES}
+            ${ARGN}
             )
 
     IF (MCU MATCHES CH32V006)
