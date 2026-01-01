@@ -185,5 +185,6 @@ IF (CMAKE_CROSSCOMPILING)
     include(cmake/examples.cmake)
 
     add_subdirectory(examples/blink)
+    add_subdirectory(examples/basicdebugserial)
 else ()
 endif ()
