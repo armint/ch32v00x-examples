@@ -139,10 +139,17 @@ IF (CMAKE_CROSSCOMPILING)
         MESSAGE(STATUS "No MCU specified, using default: " ${MCU})
     ENDIF ()
 
-    IF (MCU MATCHES CH32V006 OR MCU MATCHES CH32V002)
+    IF (MCU MATCHES CH32V006)
         SET(MCU_FLAGS -march=rv32ec_zicsr_zifencei_zmmul -mabi=ilp32e -fsingle-precision-constant)
+        SET(MCU_LINKER_FLAGS -Tmem-ch32v006.ld)
+    ELSEIF (MCU MATCHES CH32V002)
+        SET(MCU_FLAGS -march=rv32ec_zicsr_zifencei_zmmul -mabi=ilp32e -fsingle-precision-constant)
+        SET(MCU_LINKER_FLAGS -Tmem-ch32v002.ld)
     ELSEIF (MCU MATCHES CH32V003)
         SET(MCU_FLAGS -march=rv32ec_zicsr_zifencei -mabi=ilp32e -fsingle-precision-constant)
+        SET(MCU_LINKER_FLAGS -Tmem-ch32v003.ld)
+    ELSE ()
+        MESSAGE(FATAL_ERROR "Unknown MCU type " ${MCU})
     ENDIF ()
 
     MESSAGE(STATUS "Building " ${PROJECT_NAME} " version " ${FIRMWARE_VERSION} " (" ${CMAKE_BUILD_TYPE} ") for board: " ${MCU})
@@ -159,9 +166,7 @@ IF (CMAKE_CROSSCOMPILING)
     set(COMMON_OPTIONS ${MCU_FLAGS} -Os -ffunction-sections -fdata-sections -g -fno-common -fmessage-length=0 -fsigned-char -Werror=odr --specs=nano.specs --specs=nosys.specs)
     set(C_OPTIONS -std=gnu11)
     set(DEBUG_OPTIONS -Wall -Wextra -Og)
-    # Keep only generic, safe-to-propagate linker options in the central interface.
-    # Target-specific scripts like -Tmem-*.ld and -Tsections.ld remain on each target.
-    set(LINKER_OPTIONS -flto -Wl,-gc-sections --specs=nano.specs --specs=nosys.specs)
+    set(LINKER_OPTIONS -flto -Wl,-gc-sections -L${linkscript_dir} ${MCU_LINKER_FLAGS} -nostartfiles -Tsections.ld -Tnoheap.ld --specs=nano.specs --specs=nosys.specs)
 
     # Now instantiate the central build-config interface with the variables above
     art_setup_build_config(art-build-config)

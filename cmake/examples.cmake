@@ -12,14 +12,6 @@ function(add_example name)
             ${ARGN}
             )
 
-    IF (MCU MATCHES CH32V006)
-        target_compile_definitions(${name}.elf PUBLIC CH32V006)
-        target_link_options(${name}.elf PUBLIC -Tmem-ch32v006.ld)
-    ELSEIF (MCU MATCHES CH32V002)
-        target_compile_definitions(${name}.elf PUBLIC CH32V002)
-        target_link_options(${name}.elf PUBLIC -Tmem-ch32v002.ld)
-    endif ()
-
     # Central build-config interface: include and attach to ensure all deps build with the same flags/defines
     include("${CMAKE_SOURCE_DIR}/cmake/BuildConfig.cmake")
     art_setup_build_config(art-build-config)
@@ -34,7 +26,7 @@ function(add_example name)
 
     target_compile_options(${name}.elf PUBLIC "${COMMON_OPTIONS}")
 
-    target_link_options(${name}.elf PUBLIC -flto -Wl,-gc-sections -L${linkscript_dir} -Tsections.ld -Tnoheap.ld -nostartfiles -Wl,-Map,${name}.map --specs=nano.specs --specs=nosys.specs)
+    target_link_options(${name}.elf PUBLIC  -Wl,-Map,${name}.map)
     target_link_options(${name}.elf PUBLIC ${LINKER_OPTIONS})
     target_link_options(${name}.elf PUBLIC ${COMMON_OPTIONS})
 
