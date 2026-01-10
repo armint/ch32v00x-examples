@@ -138,7 +138,13 @@ IF (CMAKE_CROSSCOMPILING)
         SET(MCU "CH32V006")
         MESSAGE(STATUS "No MCU specified, using default: " ${MCU})
     ENDIF ()
-    
+
+    IF (MCU MATCHES CH32V006 OR MCU MATCHES CH32V002)
+        SET(MCU_FLAGS -march=rv32ec_zicsr_zifencei_zmmul -mabi=ilp32e -fsingle-precision-constant)
+    ELSEIF (MCU MATCHES CH32V003)
+        SET(MCU_FLAGS -march=rv32ec_zicsr_zifencei -mabi=ilp32e -fsingle-precision-constant)
+    ENDIF ()
+
     MESSAGE(STATUS "Building " ${PROJECT_NAME} " version " ${FIRMWARE_VERSION} " (" ${CMAKE_BUILD_TYPE} ") for board: " ${MCU})
 
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/output_files.cmake")
@@ -150,7 +156,7 @@ IF (CMAKE_CROSSCOMPILING)
     set(DEBUG_DEFINES DISABLE_WATCHDOG)
 
     set(CXX_OPTIONS -fno-exceptions -fno-rtti -fno-use-cxa-atexit -Wno-volatile)
-    set(COMMON_OPTIONS -Os -ffunction-sections -fdata-sections -g -fno-common -fmessage-length=0 -fsigned-char -Werror=odr --specs=nano.specs --specs=nosys.specs)
+    set(COMMON_OPTIONS ${MCU_FLAGS} -Os -ffunction-sections -fdata-sections -g -fno-common -fmessage-length=0 -fsigned-char -Werror=odr --specs=nano.specs --specs=nosys.specs)
     set(C_OPTIONS -std=gnu11)
     set(DEBUG_OPTIONS -Wall -Wextra -Og)
     # Keep only generic, safe-to-propagate linker options in the central interface.
