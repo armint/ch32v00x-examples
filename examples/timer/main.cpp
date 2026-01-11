@@ -8,8 +8,10 @@ int main() {
    led1.configureOutput(GpioPin::OutputMode::PushPull, GpioPin::OutputSpeed::Output50MHz, true);
    GpioPin led2(GPIOD, 5);
    led2.configureOutput(GpioPin::OutputMode::PushPull, GpioPin::OutputSpeed::Output50MHz, true);
+#if defined(CH32V003)
    // Remap TIM2 full
-   AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_TIM2_REMAP) | AFIO_PCFR1_TIM2_REMAP_FULLREMAP;
+   AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_TIM2_REMAP) | AFIO_PCFR1_TIM2_REMAP_PARTIALREMAP1;
+#endif
 
    Timer timer(TIM2);
    timer.disable();
@@ -39,7 +41,7 @@ int main() {
 
 void startup_initialize_hardware_early(void) {
    SystemInit();
-   SetSysClockTo_48MHZ_HSI();
+   SetSysClockTo_48MHz_HSI();
 }
 
 void startup_initialize_hardware() {
