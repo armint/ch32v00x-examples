@@ -15,12 +15,21 @@ extern "C" void USART1_IRQHandler(void) {
 }
 
 // Define a safe area in flash to write to.
+#if defined(CH32V20x_D8W) || defined(CH32V20x_D8) || defined(CH32V20x_D6)
+// CH32V208 has 128KB of flash.
+// Let's use an address near the end of the 128KB flash.
+// Flash start: 0x08000000. 128KB = 0x20000.
+// We'll use 0x0801F000.
+// Note: Each page is 256 bytes.
+void *const FLASH_TARGET_ADDRESS = reinterpret_cast<void *>(0x0801F000);
+#else
 // CH32V003 has 16KB of flash.
 // Let's use an address near the end of the 16KB flash.
 // Flash start: 0x08000000. 16KB = 0x4000.
 // We'll use 0x08003F00 (last few pages).
 // Note: Each page is 64 bytes. 0x08003FC0 is the last page.
 void *const FLASH_TARGET_ADDRESS = reinterpret_cast<void *>(0x08003F00);
+#endif
 
 int main() {
    debugSerial.initialize();
