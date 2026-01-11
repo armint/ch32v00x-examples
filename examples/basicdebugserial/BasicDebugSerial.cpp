@@ -4,8 +4,7 @@
 #include "peripherals/GpioPin.h"
 
 BasicDebugSerial::BasicDebugSerial()
-   : BasicSerialWritable(USART1) {
-}
+   : BasicSerialWritable(USART1) {}
 
 void BasicDebugSerial::initialize() {
    GpioPin dbgTx(GPIOD, 5);

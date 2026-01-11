@@ -4,13 +4,13 @@ function(add_example name)
             "*.c"
             "*.cpp"
             "*.S"
-            )
+    )
 
     add_executable(${name}.elf
             ${EXAMPLE_SOURCES}
             ${SYSTEM_SOURCES}
             ${ARGN}
-            )
+    )
 
     # Central build-config interface: include and attach to ensure all deps build with the same flags/defines
     include("${CMAKE_SOURCE_DIR}/cmake/BuildConfig.cmake")
@@ -26,7 +26,7 @@ function(add_example name)
 
     target_compile_options(${name}.elf PUBLIC "${COMMON_OPTIONS}")
 
-    target_link_options(${name}.elf PUBLIC  -Wl,-Map,${name}.map)
+    target_link_options(${name}.elf PUBLIC -Wl,-Map,${name}.map)
     target_link_options(${name}.elf PUBLIC ${LINKER_OPTIONS})
     target_link_options(${name}.elf PUBLIC ${COMMON_OPTIONS})
 

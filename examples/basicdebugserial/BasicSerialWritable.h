@@ -23,6 +23,4 @@ class BasicSerialWritable : public Writable {
 
    std::expected<size_t, Writable::Error> write(std::span<const uint8_t> data) override;
    std::expected<void, Writable::Error> flush() override;
-
-
 };

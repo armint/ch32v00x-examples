@@ -5,8 +5,8 @@
 #include "DebugSerial.h"
 #include "Version.h"
 #include "peripherals/systick.h"
-#include <wch_device.h>
 #include <utils/macros.h>
+#include <wch_device.h>
 
 void USART1_IRQHandler(void) {
    debugSerial.handleInterrupt();
@@ -14,7 +14,8 @@ void USART1_IRQHandler(void) {
 
 int main() {
    debugSerial.initialize();
-   debugSerial.println("Debug Serial Example " VERSION_STRING " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
+   debugSerial.println("Debug Serial Example " VERSION_STRING
+                       " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
    debugSerial.println("System clock: %u Hz", SystemCoreClock);
 
    GpioPin led(GPIOD, 4);

@@ -2,15 +2,16 @@
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>
 
-#include "utils/macros.h"
 #include "BasicDebugSerial.h"
 #include "Version.h"
 #include "peripherals/systick.h"
+#include "utils/macros.h"
 
 
 int main() {
    debugSerial.initialize();
-   debugSerial.println("Basic Debug Serial Example " VERSION_STRING " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
+   debugSerial.println("Basic Debug Serial Example " VERSION_STRING
+                       " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
    debugSerial.println("System clock: %u Hz", SystemCoreClock);
 
    GpioPin led(GPIOD, 4);

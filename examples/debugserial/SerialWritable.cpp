@@ -2,8 +2,7 @@
 
 SerialWritable::SerialWritable(USART_TypeDef *usartTypeDef, std::span<uint8_t> txBuffer)
    : usart(usartTypeDef)
-   , txBuffer(txBuffer.data(), txBuffer.size()) {
-}
+   , txBuffer(txBuffer.data(), txBuffer.size()) {}
 
 
 void SerialWritable::handleInterrupt() {

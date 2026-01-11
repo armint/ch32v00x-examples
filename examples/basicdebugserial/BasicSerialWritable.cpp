@@ -2,8 +2,7 @@
 #include "BasicSerialWritable.h"
 
 BasicSerialWritable::BasicSerialWritable(USART_TypeDef *usartTypeDef)
-   : usart(usartTypeDef) {
-}
+   : usart(usartTypeDef) {}
 std::expected<size_t, Writable::Error> BasicSerialWritable::write(std::span<const uint8_t> data) {
    for(auto c : data) {
       while(!usart.isTxEmpty()) {
