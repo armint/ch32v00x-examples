@@ -3,7 +3,6 @@
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/_deps/etl-src" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/dependencies/ch32v00x-system" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/dependencies/libArT" vcs="Git" />
   </component>
