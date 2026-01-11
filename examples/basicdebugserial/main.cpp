@@ -10,7 +10,7 @@
 
 int main() {
    debugSerial.initialize();
-   debugSerial.println("Basic debug serial example " VERSION_STRING " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
+   debugSerial.println("Basic Debug Serial Example " VERSION_STRING " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
    debugSerial.println("System clock: %u Hz", SystemCoreClock);
 
    GpioPin led(GPIOD, 4);

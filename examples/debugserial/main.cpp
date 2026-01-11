@@ -14,7 +14,7 @@ void USART1_IRQHandler(void) {
 
 int main() {
    debugSerial.initialize();
-   debugSerial.println("CH32V003 debug serial " VERSION_STRING " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
+   debugSerial.println("Debug Serial Example " VERSION_STRING " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
    debugSerial.println("System clock: %u Hz", SystemCoreClock);
 
    GpioPin led(GPIOD, 4);

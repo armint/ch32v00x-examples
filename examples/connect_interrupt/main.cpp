@@ -13,7 +13,7 @@
 int main() {
    debugSerial.initialize();
    Interrupt::connectMemberHandler<SerialWritable, &SerialWritable::handleInterrupt>(USART1_IRQn, debugSerial);
-   debugSerial.println("CH32V003 connect interrupt example " VERSION_STRING " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
+   debugSerial.println("Connect Interrupt Example " VERSION_STRING " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
    debugSerial.println("System clock: %u Hz", SystemCoreClock);
 
    GpioPin led(GPIOD, 4);
