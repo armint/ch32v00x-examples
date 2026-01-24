@@ -1,4 +1,5 @@
 add_example(
     debugserial_echo
-    "${PROJECT_SOURCE_DIR}/examples/debugserial/SerialWritable.cpp"
 )
+
+target_link_libraries(debugserial_echo.elf PUBLIC ch32v00x-art)

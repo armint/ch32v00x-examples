@@ -9,17 +9,17 @@
 
 
 int main() {
-   debugSerial.initialize();
-   debugSerial.println("Basic Debug Serial Example " VERSION_STRING
+   basicDebugSerial.initialize();
+   basicDebugSerial.println("Basic Debug Serial Example " VERSION_STRING
                        " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
-   debugSerial.println("System clock: %u Hz", SystemCoreClock);
+   basicDebugSerial.println("System clock: %u Hz", SystemCoreClock);
 
    GpioPin led(GPIOD, 4);
    led.configureOutput(GpioPin::OutputMode::PushPull, GpioPin::OutputSpeed::Output50MHz);
    while(true) {
       led.toggle();
       delaymS(2000);
-      debugSerial.println("Basic debug serial example");
+      basicDebugSerial.println("Basic debug serial example");
    }
 }
 

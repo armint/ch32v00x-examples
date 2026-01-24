@@ -1,6 +1,6 @@
 
 add_example(
         debugserial
-        "DebugSerial.cpp"
-        "SerialWritable.cpp"
 )
+
+target_link_libraries(debugserial.elf PUBLIC ch32v00x-art)

@@ -14,6 +14,7 @@ The project is organized into several directories:
         - Stream abstractions (Readable/Writable)
         - Settings management
         - Various utility functions (JSON, CRC, etc.)
+    - **`ch32v00x-art/`**: Bridge library implementing `libArT` interfaces (like `SerialWritable`) using `ch32v00x-system`.
 - **`examples/`**: Demonstration projects showing how to use the system and libraries.
     - `adc-dma`: Analog-to-Digital Converter example using DMA.
     - `basicdebugserial`: Simple serial communication for debugging.

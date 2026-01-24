@@ -15,6 +15,52 @@ project(ch32v00x-examples
 # all common option variables are defined below)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/BuildConfig.cmake)
 
+IF (CMAKE_CROSSCOMPILING)
+
+    IF (NOT CMAKE_BUILD_TYPE)
+        SET(CMAKE_BUILD_TYPE Release)
+        MESSAGE(STATUS "CMAKE_BUILD_TYPE not set, using default: " ${CMAKE_BUILD_TYPE})
+    ENDIF ()
+
+    IF (NOT MCU)
+        SET(MCU "CH32V006")
+        MESSAGE(STATUS "No MCU specified, using default: " ${MCU})
+    ENDIF ()
+
+    IF (MCU MATCHES CH32V006)
+        SET(MCU_FLAGS -DCH32V006 -march=rv32ec_zicsr_zifencei_zmmul -mabi=ilp32e -fsingle-precision-constant)
+        SET(MCU_LINKER_FLAGS -Tmem-ch32v006.ld)
+    ELSEIF (MCU MATCHES CH32V002)
+        SET(MCU_FLAGS -DCH32V002 -march=rv32ec_zicsr_zifencei_zmmul -mabi=ilp32e -fsingle-precision-constant)
+        SET(MCU_LINKER_FLAGS -Tmem-ch32v002.ld)
+    ELSEIF (MCU MATCHES CH32V003)
+        SET(MCU_FLAGS -DCH32V003 -march=rv32ec_zicsr_zifencei -mabi=ilp32e -fsingle-precision-constant)
+        SET(MCU_LINKER_FLAGS -Tmem-ch32v003.ld)
+    ELSEIF (MCU MATCHES CH32V208_D8W)
+        SET(MCU_FLAGS -DCH32V20x_D8W -march=rv32imafc_zicsr_zifencei -mabi=ilp32f -fsingle-precision-constant)
+        SET(MCU_LINKER_FLAGS -Tmem-ch32v208x.ld)
+    ELSE ()
+        MESSAGE(FATAL_ERROR "Unknown MCU type " ${MCU})
+    ENDIF ()
+
+    MESSAGE(STATUS "Building " ${PROJECT_NAME} " version " ${FIRMWARE_VERSION} " (" ${CMAKE_BUILD_TYPE} ") for board: " ${MCU})
+
+    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/output_files.cmake")
+
+    set(linkscript_dir ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-system/ldscripts)
+
+    set(PROJECT_DEFINES ARDUINOJSON_ENABLE_STD_STREAM=0 ARDUINOJSON_ENABLE_STD_STRING=0 ARDUINOJSON_ENABLE_STRING_VIEW=0 ARDUINOJSON_ENABLE_ARDUINO_STRING=0)
+    set(DEBUG_DEFINES DISABLE_WATCHDOG)
+
+    set(CXX_OPTIONS -fno-exceptions -fno-rtti -fno-use-cxa-atexit -Wno-volatile)
+    set(COMMON_OPTIONS ${MCU_FLAGS} -Os -flto -ffunction-sections -fdata-sections -g -fno-common -fmessage-length=0 -fsigned-char -Werror=odr --specs=nano.specs --specs=nosys.specs)
+    set(C_OPTIONS -std=gnu11)
+    set(DEBUG_OPTIONS -Wall -Wextra -Og)
+    set(LINKER_OPTIONS -flto -Wl,-u,_start -Wl,-gc-sections -L${linkscript_dir} ${MCU_LINKER_FLAGS} -nostartfiles -Tsections.ld -Tnoheap.ld --specs=nano.specs --specs=nosys.specs)
+
+    # Now instantiate the central build-config interface with the variables above
+    art_setup_build_config(art-build-config)
+ENDIF ()
 
 FetchContent_Declare(
         etl
@@ -111,6 +157,11 @@ if (NOT TARGET ch32v00x-system)
 endif ()
 
 
+if (NOT TARGET ch32v00x-art)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-art" "${CMAKE_CURRENT_BINARY_DIR}/ch32v00x-art")
+endif ()
+
+
 # Our own include directories
 include_directories(
         ${CMAKE_CURRENT_BINARY_DIR}
@@ -134,50 +185,13 @@ IF (CMAKE_CROSSCOMPILING)
         MESSAGE(STATUS "CMAKE_BUILD_TYPE not set, using default: " ${CMAKE_BUILD_TYPE})
     ENDIF ()
 
-    IF (NOT MCU)
-        SET(MCU "CH32V006")
-        MESSAGE(STATUS "No MCU specified, using default: " ${MCU})
-    ENDIF ()
 
-    IF (MCU MATCHES CH32V006)
-        SET(MCU_FLAGS -DCH32V006 -march=rv32ec_zicsr_zifencei_zmmul -mabi=ilp32e -fsingle-precision-constant)
-        SET(MCU_LINKER_FLAGS -Tmem-ch32v006.ld)
-    ELSEIF (MCU MATCHES CH32V002)
-        SET(MCU_FLAGS -DCH32V002 -march=rv32ec_zicsr_zifencei_zmmul -mabi=ilp32e -fsingle-precision-constant)
-        SET(MCU_LINKER_FLAGS -Tmem-ch32v002.ld)
-    ELSEIF (MCU MATCHES CH32V003)
-        SET(MCU_FLAGS -DCH32V003 -march=rv32ec_zicsr_zifencei -mabi=ilp32e -fsingle-precision-constant)
-        SET(MCU_LINKER_FLAGS -Tmem-ch32v003.ld)
-    ELSEIF (MCU MATCHES CH32V208_D8W)
-        SET(MCU_FLAGS -DCH32V20x_D8W -march=rv32imafc_zicsr_zifencei -mabi=ilp32f -fsingle-precision-constant)
-        SET(MCU_LINKER_FLAGS -Tmem-ch32v208x.ld)
-    ELSE ()
-        MESSAGE(FATAL_ERROR "Unknown MCU type " ${MCU})
-    ENDIF ()
+    if (TARGET ch32v00x-system)
+        art_apply_build_config(art-build-config ch32v00x-system)
+    endif ()
 
-    MESSAGE(STATUS "Building " ${PROJECT_NAME} " version " ${FIRMWARE_VERSION} " (" ${CMAKE_BUILD_TYPE} ") for board: " ${MCU})
-
-    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/output_files.cmake")
-
-
-    set(linkscript_dir ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-system/ldscripts)
-
-    set(PROJECT_DEFINES ARDUINOJSON_ENABLE_STD_STREAM=0 ARDUINOJSON_ENABLE_STD_STRING=0 ARDUINOJSON_ENABLE_STRING_VIEW=0 ARDUINOJSON_ENABLE_ARDUINO_STRING=0)
-    set(DEBUG_DEFINES DISABLE_WATCHDOG)
-
-    set(CXX_OPTIONS -fno-exceptions -fno-rtti -fno-use-cxa-atexit -Wno-volatile)
-    set(COMMON_OPTIONS ${MCU_FLAGS} -Os -ffunction-sections -fdata-sections -g -fno-common -fmessage-length=0 -fsigned-char -Werror=odr --specs=nano.specs --specs=nosys.specs)
-    set(C_OPTIONS -std=gnu11)
-    set(DEBUG_OPTIONS -Wall -Wextra -Og)
-    set(LINKER_OPTIONS -flto -Wl,-gc-sections -L${linkscript_dir} ${MCU_LINKER_FLAGS} -nostartfiles -Tsections.ld -Tnoheap.ld --specs=nano.specs --specs=nosys.specs)
-
-    # Now instantiate the central build-config interface with the variables above
-    art_setup_build_config(art-build-config)
-
-    # If libArT is available (from any method), apply the same build config so it
-    # builds with consistent flags/defines in this build.
-    if (TARGET art-core)
-        art_apply_build_config(art-build-config art-core)
+    if (TARGET ch32v00x-art)
+        art_apply_build_config(art-build-config ch32v00x-art)
     endif ()
 
     # Configure compile options

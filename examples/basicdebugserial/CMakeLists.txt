@@ -1,11 +1,6 @@
 
-file(GLOB ADDITIONAL_SOURCES
-        BasicDebugSerial.cpp
-        BasicSerialWritable.cpp
-)
-
-
 add_example(
         basicdebugserial
-        ${ADDITIONAL_SOURCES}
 )
+
+target_link_libraries(basicdebugserial.elf PUBLIC ch32v00x-art)

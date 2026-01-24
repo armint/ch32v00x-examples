@@ -7,6 +7,7 @@ This project provides examples and system libraries for WCH CH32V00X series RISC
 - `examples/`: Contains various example projects (blink, adc-dma, etc.).
 - `dependencies/ch32v00x-system/`: The HAL and system support library.
 - `dependencies/libArT/`: A utility library with streams, logging, modbus, and more.
+- `dependencies/ch32v00x-art/`: Bridge library between `libArT` and `ch32v00x-system`.
 
 ## Build System
 The project uses CMake. It supports multiple MCU targets.

@@ -4,6 +4,7 @@
     <mapping directory="" vcs="Git" />
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/cmake-build-debug-host/_deps/catch2-src" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/dependencies/ch32v00x-art" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/dependencies/ch32v00x-system" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/dependencies/libArT" vcs="Git" />
   </component>

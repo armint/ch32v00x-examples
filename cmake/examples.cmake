@@ -14,9 +14,6 @@ function(add_example name)
 
     # Central build-config interface: include and attach to ensure all deps build with the same flags/defines
     include("${CMAKE_SOURCE_DIR}/cmake/BuildConfig.cmake")
-    art_setup_build_config(art-build-config)
-
-    art_apply_build_config(art-build-config art-core ch32v00x-system)
 
     target_link_libraries(${name}.elf PUBLIC art-build-config)
 
