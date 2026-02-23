@@ -25,4 +25,10 @@ cmake --build build-v003
 ## Key Guidelines
 - When adding new examples, place them in `examples/` and update the root `CMakeLists.txt` if necessary.
 - Ensure compatibility with the supported MCUs (CH32V002, CH32V003, CH32V006, CH32V208_D8W).
-- Use `libArT` for common utilities and `ch32v00x-system` for hardware access.
+- Use `libArT` for common utilities and `ch32v00x-system` for hardware access. Use `ch32v00x-art` for bridging.
+- Always use descriptive variable and function names.
+- Follow the coding style and conventions used in the existing codebase.
+- Document any new functions or changes with clear comments.
+- Ensure that changes are compatible with the embedded nature of the project (low memory footprint).
+- Heap memory usage is not allowed.
+- Instead of reverting to direct register access, use the provided HAL functions for hardware interaction. Update the HAL functions as needed when functions are not yet available.
