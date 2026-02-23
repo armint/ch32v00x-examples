@@ -1,0 +1,145 @@
+#include <DebugSerial.h>
+#include <peripherals/GpioPin.h>
+#include <peripherals/I2C.h>
+#include <peripherals/systick.h>
+#include <startup-hooks.h>
+#include <utils/delay.h>
+#include <wch_device.h>
+
+void i2c_init(I2c &i2c) {
+   i2c.configure(100000);
+   i2c.enable();
+}
+
+bool i2c_start(I2c &i2c) {
+   i2c.startCondition();
+   uint32_t timeout = 100000;
+   while(!i2c.startSent()) {
+      if(--timeout == 0) return false;
+   }
+   return true;
+}
+
+void i2c_stop(I2c &i2c) {
+   i2c.stopCondition();
+}
+
+bool i2c_send_address(I2c &i2c, uint8_t address, bool isRead, bool clearAddr = true) {
+   i2c.setData(address << 1 | (isRead ? 1 : 0));
+   uint32_t timeout = 100000;
+   while(!i2c.addressMatched()) {
+      if(i2c.acknowledgeFailure()) { // NACK
+         i2c.clearErrorFlags();
+         i2c_stop(i2c);
+         return false;
+      }
+      if(--timeout == 0) return false;
+   }
+   if(clearAddr) (void)i2c.getStatus2(); // Clear ADDR flag
+   return true;
+}
+
+bool i2c_write_byte(I2c &i2c, uint8_t data) {
+   i2c.setData(data);
+   uint32_t timeout = 100000;
+   while(!i2c.txEmpty()) {
+      if(i2c.acknowledgeFailure()) { // NACK
+         i2c.clearErrorFlags();
+         return false;
+      }
+      if(--timeout == 0) return false;
+   }
+   return true;
+}
+
+uint8_t i2c_read_byte(I2c &i2c, bool ack) {
+   if(ack)
+      i2c.enableAck();
+   else
+      i2c.disableAck();
+
+   uint32_t timeout = 100000;
+   while(!i2c.rxNotEmpty()) {
+      if(--timeout == 0) return 0xFF;
+   }
+   return i2c.getData();
+}
+
+int main() {
+   debugSerial.initialize();
+   debugSerial.println("I2C Master Example");
+
+   GpioPin sda(GPIOC, 1);
+   sda.configureOutput(GpioPin::OutputMode::OpenDrain, GpioPin::OutputSpeed::Output10MHz, true);
+   GpioPin scl(GPIOC, 2);
+   scl.configureOutput(GpioPin::OutputMode::OpenDrain, GpioPin::OutputSpeed::Output10MHz, true);
+
+   I2c i2c(I2C1);
+   i2c_init(i2c);
+
+   uint8_t slaveAddr = 0x50;
+   uint8_t memAddr = 0x00;
+   uint8_t counter = 0;
+
+   while(true) {
+      debugSerial.println("Writing %d to slave address 0x%02X at mem address 0x%02X", counter, slaveAddr, memAddr);
+
+      // Write sequence
+      if(i2c_start(i2c)) {
+         if(i2c_send_address(i2c, slaveAddr, false)) {
+            i2c_write_byte(i2c, memAddr);
+            i2c_write_byte(i2c, counter);
+         }
+         i2c_stop(i2c);
+      }
+
+      delaymS(10);
+
+      // Read sequence
+      uint8_t readValue = 0xFF;
+      if(i2c_start(i2c)) {
+         if(i2c_send_address(i2c, slaveAddr, false)) {
+            i2c_write_byte(i2c, memAddr);
+            
+            // Re-start for read
+            if(i2c_start(i2c)) {
+               if(i2c_send_address(i2c, slaveAddr, true, false)) { // Don't clear ADDR yet
+                  i2c.disableAck(); // Clear ACK before clearing ADDR
+                  (void)i2c.getStatus2(); // Now clear ADDR
+                  i2c_stop(i2c); // Generate stop
+                  readValue = i2c_read_byte(i2c, false);
+               }
+            }
+         } else {
+            i2c_stop(i2c);
+         }
+      }
+
+      debugSerial.println("Read back: %d", readValue);
+      if(readValue == counter) {
+         debugSerial.println("Success!");
+      } else {
+         debugSerial.println("Failure!");
+      }
+
+      counter++;
+      delaymS(1000);
+   }
+}
+
+void startup_initialize_hardware_early(void) {
+   SystemInit();
+   SetSysClockTo_48MHz_HSI();
+}
+
+void startup_initialize_hardware() {
+   SystemCoreClock = 48000000;
+   initSysTick(SystemCoreClock / 1000); /* 1ms config */
+   // Enable peripheral clocks
+   RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPCEN | RCC_IOPDEN | RCC_AFIOEN | RCC_USART1EN);
+   RCC->APB1PCENR |= RCC_I2C1EN;
+}
+
+void USART1_IRQHandler(void) {
+   debugSerial.handleInterrupt();
+}

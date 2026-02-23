@@ -34,7 +34,7 @@ int main() {
 
    // Configure the i2c
    i2c.setAddress(0x50);
-   i2c.setPeripheralFrequency(SystemCoreClock / 1000000); // We do the same as the HAL here
+   i2c.configure(100000);
    i2c.enableBufferInterrupt();
    i2c.enableEventInterrupt();
    i2c.enableErrorInterrupt();
