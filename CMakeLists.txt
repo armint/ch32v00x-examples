@@ -150,16 +150,18 @@ if (NOT _HAVE_LIBART)
 endif ()
 
 
-if (NOT TARGET ch32v00x-system)
-    # Since the source dir is outside of this project tree, provide an explicit
-    # binary dir as required by CMake to avoid clobbering this build folder.
-    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-system" "${CMAKE_CURRENT_BINARY_DIR}/ch32v00x-system")
-endif ()
+if (CMAKE_CROSSCOMPILING)
+    if (NOT TARGET ch32v00x-system)
+        # Since the source dir is outside of this project tree, provide an explicit
+        # binary dir as required by CMake to avoid clobbering this build folder.
+        add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-system" "${CMAKE_CURRENT_BINARY_DIR}/ch32v00x-system")
+    endif ()
 
 
-if (NOT TARGET ch32v00x-art)
-    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-art" "${CMAKE_CURRENT_BINARY_DIR}/ch32v00x-art")
-endif ()
+    if (NOT TARGET ch32v00x-art)
+        add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-art" "${CMAKE_CURRENT_BINARY_DIR}/ch32v00x-art")
+    endif ()
+endif()
 
 
 # Our own include directories
