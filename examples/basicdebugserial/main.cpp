@@ -5,7 +5,6 @@
 #include "BasicDebugSerial.h"
 #include "Version.h"
 #include "peripherals/systick.h"
-#include "utils/macros.h"
 
 
 int main() {

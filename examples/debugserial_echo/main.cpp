@@ -5,7 +5,6 @@
 #include "FullDuplexSerial.h"
 #include "Version.h"
 #include "peripherals/systick.h"
-#include <utils/macros.h>
 #include <wch_device.h>
 
 void USART1_IRQHandler(void) {
