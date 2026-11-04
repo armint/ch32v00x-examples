@@ -4,3 +4,7 @@
 [submodule "dependencies/libArT"]
 	path = dependencies/libArT
 	url = https://github.com/armint/libart.git
+[submodule "dependencies/ch32v00x-art"]
+	path = dependencies/ch32v00x-art
+	url = https://github.com/armint/ch32v00x-art.git
+	branch = dev
