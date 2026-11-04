@@ -43,6 +43,12 @@ The project currently supports the following MCUs:
 
 ### Building the Project
 
+0. Clone with the submodules:
+   ```bash
+   git clone --recurse-submodules <repository-url>
+   ```
+   If you already cloned without them, run `git submodule update --init --recursive`.
+
 1. Create a build directory:
    ```bash
    mkdir build && cd build
@@ -53,6 +59,7 @@ The project currently supports the following MCUs:
    cmake -DMCU=CH32V003 -DCMAKE_TOOLCHAIN_FILE=../dependencies/ch32v00x-system/cmake/gcc_riscv.cmake ..
    ```
    If no `MCU` is specified, it defaults to `CH32V006`.
+   The build sets the chip family of the system library from `MCU`. The `adc-dma` example is not built for CH32V208_D8W, because that chip has no ADC driver yet.
 
 3. Build the examples:
    ```bash
