@@ -32,6 +32,9 @@ The project currently supports the following MCUs:
 - CH32V003
 - CH32V006 (Default)
 - CH32V208_D8W
+- CH32V307_D8C: only the blink example builds. The library has only the start-up, clock, GPIO and SysTick code for this chip.
+  ADC, DMA, EXTI, flash, I2C, timer and USART are missing.
+  The blink drives the blue LED on PB4 of the YD-CH32V307VCT6 board.
 
 ## Getting Started
 
