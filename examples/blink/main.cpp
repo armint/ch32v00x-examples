@@ -18,9 +18,6 @@ int main() {
 
 void startup_initialize_hardware_early(void) {
    SystemInit();
-#if !defined(CH32V30x_D8C)
-   SetSysClockTo_48MHz_HSI();
-#endif
 }
 
 void startup_initialize_hardware() {
