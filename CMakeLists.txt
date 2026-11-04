@@ -37,10 +37,17 @@ IF (CMAKE_CROSSCOMPILING)
         SET(MCU_FLAGS -DCH32V003 -march=rv32ec_zicsr_zifencei -mabi=ilp32e -fsingle-precision-constant)
         SET(MCU_LINKER_FLAGS -Tmem-ch32v003.ld)
     ELSEIF (MCU MATCHES CH32V208_D8W)
-        SET(MCU_FLAGS -DCH32V20x_D8W -march=rv32imafc_zicsr_zifencei -mabi=ilp32f -fsingle-precision-constant)
+        SET(MCU_FLAGS -DCH32V20x_D8W -march=rv32imac_zicsr_zifencei -mabi=ilp32 -fsingle-precision-constant)
         SET(MCU_LINKER_FLAGS -Tmem-ch32v208x.ld)
     ELSE ()
         MESSAGE(FATAL_ERROR "Unknown MCU type " ${MCU})
+    ENDIF ()
+
+    # The system library needs the chip family of the device. It must match the MCU.
+    IF (MCU MATCHES CH32V208_D8W)
+        SET(CH32_FAMILY CH32V20X CACHE STRING "Chip family, from MCU" FORCE)
+    ELSE ()
+        SET(CH32_FAMILY CH32V00X CACHE STRING "Chip family, from MCU" FORCE)
     ENDIF ()
 
     MESSAGE(STATUS "Building " ${PROJECT_NAME} " version " ${FIRMWARE_VERSION} " (" ${CMAKE_BUILD_TYPE} ") for board: " ${MCU})
@@ -214,7 +221,10 @@ IF (CMAKE_CROSSCOMPILING)
 
     include(cmake/examples.cmake)
 
-    add_subdirectory(examples/adc-dma)
+    # The ADC driver of ch32v00x-system exists only for CH32V00x. CH32V208 has no ADC driver yet.
+    IF (NOT MCU MATCHES CH32V208_D8W)
+        add_subdirectory(examples/adc-dma)
+    ENDIF ()
     add_subdirectory(examples/blink)
     add_subdirectory(examples/basicdebugserial)
     add_subdirectory(examples/connect_interrupt)
