@@ -32,6 +32,8 @@ The project currently supports the following MCUs:
 - CH32V003
 - CH32V006 (Default)
 - CH32V208_D8W
+- CH32V307_D8C: only the blink example builds. The library has no USART, DMA, timer or I2C driver for this chip yet.
+  The blink drives the blue LED on PB4 of the YD-CH32V307VCT6 board.
 
 ## Getting Started
 

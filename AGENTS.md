@@ -26,7 +26,7 @@ cmake --build build-v003
 - **Language**: C++23
 - **Style & Linting**: Follow the coding style and conventions used in the existing codebase mechanically. Before completing tasks, format code using the provided CMake target: `cmake --build <build_dir> --target clangformat`.
 - **Examples**: When adding new examples, place them in `examples/` and update the root `CMakeLists.txt` if necessary.
-- **Compatibility**: Ensure compatibility with the supported MCUs (CH32V002, CH32V003, CH32V006, CH32V208_D8W).
+- **Compatibility**: Ensure compatibility with the supported MCUs (CH32V002, CH32V003, CH32V006, CH32V208_D8W). CH32V307_D8C builds only the blink example.
 - **Dependencies**: The `embedded template library` (ETL) is a dependency and should be considered before creating similar classes.
 - **Memory**: Heap memory usage is strictly prohibited. Ensure that changes are compatible with the embedded nature of the project (low memory footprint).
 - **Hardware Interaction**: Instead of reverting to direct register access, use the provided HAL functions (in `ch32v00x-system`) for hardware interaction. Update the HAL functions as needed when functionality is not yet available. Use `libArT` for common utilities and `ch32v00x-art` for bridging.
