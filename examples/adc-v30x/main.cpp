@@ -7,9 +7,9 @@
 // An open pin gives a floating value.
 //
 // The start-up code runs PCLK2 at 144 MHz. The ADC clock must not exceed
-// 14 MHz and the largest prescaler gives 18 MHz. Thus the measurement runs
-// with APB2 divided by 2 (ADC clock 9 MHz) and APB2 goes back to
-// undivided before the print, because Usart assumes PCLK2 = SystemCoreClock.
+// 14 MHz and the largest prescaler gives 18 MHz. Thus the start-up hook
+// divides APB2 by 2 (ADC clock 9 MHz) before the USART starts. Usart reads
+// PPRE2, so the baud rate stays right.
 #include <delaybusywait.h>
 #include <peripherals/Adc.h>
 #include <peripherals/GpioPin.h>
@@ -37,12 +37,7 @@ uint16_t convert(const Adc &adc, Adc::Channel channel) {
 }
 
 Reading measure(const Adc &adc) {
-   // Do not divide the bus while a character is in the USART shifter.
-   (void)basicDebugSerial.flush();
-   RCC->CFGR0 = (RCC->CFGR0 & ~RCC_CFGR0_PPRE2_MASK) | ppre2Div2;
-   Reading r{ convert(adc, Adc::Channel::CH17_Vref), convert(adc, Adc::Channel::CH8_PB0) };
-   RCC->CFGR0 &= ~RCC_CFGR0_PPRE2_MASK;
-   return r;
+   return Reading{ convert(adc, Adc::Channel::CH17_Vref), convert(adc, Adc::Channel::CH8_PB0) };
 }
 } // namespace
 
@@ -56,7 +51,6 @@ int main() {
    Adc adc(ADC1);
    adc.enableClock();
    adc.reset();
-   RCC->CFGR0 = (RCC->CFGR0 & ~RCC_CFGR0_PPRE2_MASK) | ppre2Div2;
    Adc::setClockDivider(Adc::ClockDivider::div8);
    adc.setSamplingTime(Adc::Channel::CH17_Vref, Adc::SamplingCycles::ADCSampling239_5); // at least 17.1 us
    adc.setSamplingTime(Adc::Channel::CH8_PB0, Adc::SamplingCycles::ADCSampling239_5);
@@ -65,7 +59,6 @@ int main() {
    adc.calibrate(); // before the internal channels: TSVREFE keeps the input buffer on
    adc.enableInternalChannels();
    delaymS(1); // start-up time of Vrefint
-   RCC->CFGR0 &= ~RCC_CFGR0_PPRE2_MASK;
 
    while(true) {
       Reading r = measure(adc);
@@ -84,6 +77,8 @@ void os_startup_initialize_hardware() {
    // SystemInit ran before .data was copied, so read the clock back.
    SystemCoreClockUpdate();
    SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
+   // APB2 divided by 2: PCLK2 is 72 MHz. Do it before the USART starts.
+   RCC->CFGR0 = (RCC->CFGR0 & ~RCC_CFGR0_PPRE2_MASK) | ppre2Div2;
    // USART1 on PA9/PA10, PB0 as analog input
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPBEN | RCC_AFIOEN | RCC_USART1EN);
 }
