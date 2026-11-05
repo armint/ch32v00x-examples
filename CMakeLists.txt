@@ -235,6 +235,8 @@ IF (CMAKE_CROSSCOMPILING)
     # The USB device driver of ch32v00x-system exists only for CH32V307.
     IF (MCU MATCHES CH32V307_D8C)
         add_subdirectory(examples/usb-loopback)
+        # The clock source check reads RCC registers of the V30x family.
+        add_subdirectory(examples/clock-time)
     ENDIF ()
     # The CH32V307 has the start-up, clock, GPIO, USART and USB device code so far.
     IF (NOT MCU MATCHES CH32V307_D8C)
