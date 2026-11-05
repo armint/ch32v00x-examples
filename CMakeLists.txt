@@ -244,13 +244,12 @@ IF (CMAKE_CROSSCOMPILING)
     IF (NOT MCU MATCHES CH32V208_D8W)
         add_subdirectory(examples/adc-dma)
     ENDIF ()
-    # The CH32V307 has the start-up, clock, GPIO, USART, ADC, DMA, timer and USB device code so far.
-    # The timer example also needs the AFIO timer remap on CH32V307.
+    add_subdirectory(examples/timer)
+    # The CH32V307 has no flash and I2C drivers yet.
     IF (NOT MCU MATCHES CH32V307_D8C)
         add_subdirectory(examples/flash)
         add_subdirectory(examples/i2c-master)
         add_subdirectory(examples/i2c-slave)
-        add_subdirectory(examples/timer)
     ENDIF ()
 else ()
 endif ()
