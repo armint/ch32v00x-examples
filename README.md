@@ -51,7 +51,7 @@ The project currently supports the following MCUs:
    git clone --recurse-submodules <repository-url>
    ```
    If you already cloned without them, run `git submodule update --init --recursive`.
-   If your clone is older than the move of libArT to GitHub, run `git submodule sync --recursive` before the update. Otherwise the update uses the old GitLab URL of libArT and fails.
+   If your clone is older than the move of the libraries to GitHub, run `git submodule sync --recursive` before the update. Otherwise the update uses the old GitLab URLs and fails.
 
 1. Create a build directory:
    ```bash
