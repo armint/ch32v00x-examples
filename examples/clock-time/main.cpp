@@ -1,5 +1,6 @@
 // Hardware test of the clock and the time base on CH32V307: the clock source,
-// SystemCoreClock, and getUptimeTicks() against delaymS().
+// SystemCoreClock, getUptimeTicks() against delaymS(), and the tick count against the
+// core-clock cycle counter (SysTick->CNT) over 70 s.
 #include <delaybusywait.h>
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>
@@ -19,6 +20,61 @@ static bool checkDelay(duration_t msec) {
    return ok;
 }
 
+// SysTick->CNT is the free-running 32-bit core-clock cycle counter (utils/Timekeeping.h).
+static uint32_t cycles() {
+   return SysTick->CNT;
+}
+
+// Compares the tick count with the cycle count. Each interval is about 1000 ticks, from the tick
+// that the previous interval ended with. Its cycle count must be the tick difference times the core
+// clock per tick: a tick that the compare value lost or counted twice changes the interval by one
+// tick (144000 cycles at 144 MHz), and a compare value that is moved wrong shows at the carry of the
+// low word. 70 s cross the wrap of the 32-bit cycle counter (2^32 cycles, 29.8 s at 144 MHz) two
+// times. The tolerance covers the delay between the tick interrupt and the read of the counter.
+static bool checkCycleCounter() {
+   constexpr unsigned intervals = 70;
+   constexpr uint32_t toleranceCycles = 2000;
+   const uint32_t cyclesPerTick = SystemCoreClock / 1000;
+   unsigned failed = 0;
+   uint32_t worst = 0;
+
+   timestamp_t tick = getUptimeTicks();
+   while(getUptimeTicks() == tick) {
+   }
+   const timestamp_t firstTick = tick = getUptimeTicks();
+   const uint32_t firstCycles = cycles();
+   uint32_t start = firstCycles;
+   for(unsigned i = 0; i < intervals; ++i) {
+      timestamp_t now;
+      while((now = getUptimeTicks()) < tick + 1000) {
+      }
+      const uint32_t cyclesNow = cycles();
+      const uint32_t elapsed = cyclesNow - start; // modulo 2^32
+      const uint32_t expected = static_cast<uint32_t>(now - tick) * cyclesPerTick;
+      const uint32_t error = elapsed > expected ? elapsed - expected : expected - elapsed;
+      if(error > worst) {
+         worst = error;
+      }
+      if(error > toleranceCycles) {
+         ++failed;
+         basicDebugSerial.println("interval %u: %u cycles, expected %u: FAIL", i, elapsed, expected);
+      }
+      tick = now;
+      start = cyclesNow;
+      if(i % 10 == 9) {
+         basicDebugSerial.println("%u s, worst error %u cycles", i + 1, worst);
+      }
+   }
+   // The whole run: the cycles of 70 s are 64-bit sums of the intervals, so no wrap hides an error.
+   const uint64_t ticks = static_cast<uint64_t>(tick - firstTick);
+   const uint32_t lastCycles = start;
+   const uint32_t lastElapsed = lastCycles - firstCycles; // modulo 2^32, only for the print
+   const bool ok = failed == 0;
+   basicDebugSerial.println("%u ticks, %u intervals out of tolerance, worst error %u cycles, last cycle count %u: %s",
+                            static_cast<unsigned>(ticks), failed, worst, lastElapsed, ok ? "ok" : "FAIL");
+   return ok;
+}
+
 int main() {
    basicDebugSerial.initialize();
    basicDebugSerial.println("Clock and time example " VERSION_STRING);
@@ -32,6 +88,7 @@ int main() {
    led.configure(hw::GpioPin::Mode::Output, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None, hw::GpioPin::Speed::VeryHigh);
 
    bool ok = pll && checkDelay(10) && checkDelay(100) && checkDelay(1000);
+   ok = ok && checkCycleCounter();
    basicDebugSerial.println(ok ? "PASS" : "FAIL");
 
    // The LED shows the result: slow blink for PASS, fast blink for FAIL.
