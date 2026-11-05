@@ -42,10 +42,10 @@ template <typename P, uint8_t Config>
 bool checkSetConfig() {
    const volatile uint32_t *cfg = &P::port()->CFGLR;
    const uint8_t pin = P::pin().pin;
-   const uint32_t others = 0xFUL << ((pin % 8) * 4);
-   const uint32_t before = cfg[pin / 8] & ~others;
+   const uint32_t own = 0xFUL << ((pin % 8) * 4);
+   const uint32_t before = cfg[pin / 8] & ~own;
    P::template setConfig<Config>();
-   return configField<P>() == Config && (cfg[pin / 8] & ~others) == before;
+   return configField<P>() == Config && (cfg[pin / 8] & ~own) == before;
 }
 
 [[noreturn]] void fail() {
@@ -62,7 +62,8 @@ void check(bool ok) {
 }
 
 void selfCheck() {
-   constexpr uint8_t pullInput = hw::gpio_f1::pinConfig(hw::GpioPin::Mode::Input, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::Up);
+   // Input with pull. setConfig() does not write OUTDR, and OUTDR is 0, so the pull is down.
+   constexpr uint8_t pullInput = hw::gpio_f1::pinConfig(hw::GpioPin::Mode::Input, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::Down);
    check(checkSetConfig<Led, Led::InputConfig>());
    check(checkSetConfig<Led, pullInput>());
    check(checkSetConfig<Led, Led::OutputConfig>());
