@@ -16,7 +16,7 @@ The project is organized into several directories:
         - Various utility functions (JSON, CRC, etc.)
     - **`ch32v00x-art/`**: Bridge library implementing `libArT` interfaces (like `SerialWritable`) using `ch32v00x-system`.
 - **`examples/`**: Demonstration projects showing how to use the system and libraries.
-    - `adc-dma`: Analog-to-Digital Converter example using DMA.
+    - `adc-dma`: Analog-to-Digital Converter example using DMA. DMA1 channel 1 copies two ADC channels into memory in a loop. The program prints the two values on USART1 every 500 ms. On CH32V307, the channels are PB0 (channel 8, header P2-29) and Vrefint (channel 17). Expect about 1490 counts for Vrefint at 3.3 V.
     - `adc-v30x`: Hardware test of the `Adc` driver on CH32V307. It reads Vrefint (channel 17) and PB0 (channel 8, header P2-29) once a second and prints the raw values and the VDDA estimate on USART1. Expect about 1490 counts for Vrefint at 3.3 V. PB0 reads about 4095 on 3V3 and about 0 on GND. This example builds only for CH32V307_D8C.
     - `basicdebugserial`: Simple serial communication for debugging.
     - `blink`: Basic LED blinking example.
@@ -36,8 +36,8 @@ The project currently supports the following MCUs:
 - CH32V003
 - CH32V006 (Default)
 - CH32V208_D8W
-- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x and usb-loopback build. The library has the start-up, clock, GPIO, SysTick, USART, ADC and USB device code for this chip.
-  DMA, EXTI, flash, I2C and timer are missing.
+- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x, adc-dma and usb-loopback build. The library has the start-up, clock, GPIO, SysTick, USART, ADC, DMA, timer and USB device code for this chip.
+  EXTI, flash and I2C are missing. The `timer` example also needs the AFIO timer remap.
   The examples drive the blue LED on PB4 of the YD-CH32V307VCT6 board. The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud. The clock is 144 MHz from the 8 MHz crystal.
 
 ## Getting Started

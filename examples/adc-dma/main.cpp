@@ -7,6 +7,31 @@
 #include <startup-hooks.h>
 #include <utils/Timekeeping.h>
 
+namespace {
+#if defined(CH32V30x_D8C)
+// YD-CH32V307VCT6 board: PB0 (header P2-29) and the internal reference Vrefint.
+// Expect about 1490 counts for Vrefint at VDDA = 3.3 V.
+GPIO_TypeDef *const adcPort = GPIOB;
+constexpr uint8_t adcPin = 0;
+constexpr Adc::Channel pinChannel = Adc::Channel::CH8_PB0;
+constexpr Adc::Channel vrefChannel = Adc::Channel::CH17_Vref;
+// Vrefint needs at least 17.1 us
+constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::ADCSampling239_5;
+// PCLK2 is 72 MHz (see os_startup_initialize_hardware), div 8 -> 9 MHz. The limit is 14 MHz.
+constexpr Adc::ClockDivider adcClockDivider = Adc::ClockDivider::div8;
+// APB2 prescaler value "divide by 2" in RCC_CFGR0.PPRE2
+constexpr uint32_t ppre2Div2 = 4ul << 11;
+#else
+GPIO_TypeDef *const adcPort = GPIOD;
+constexpr uint8_t adcPin = 4;
+constexpr Adc::Channel pinChannel = Adc::Channel::CH7_PD4;
+constexpr Adc::Channel vrefChannel = Adc::Channel::CH8_Vref;
+constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::ADCSampling241;
+// Main clock div 4 -> 12MHz
+constexpr Adc::ClockDivider adcClockDivider = Adc::ClockDivider::div4;
+#endif
+} // namespace
+
 void USART1_IRQHandler(void) {
    debugSerial.handleInterrupt();
 }
@@ -21,7 +46,7 @@ int main() {
 
 
    // Configure the IO for analog input
-   hw::GpioPin adcIO(GPIOD, 4);
+   hw::GpioPin adcIO(adcPort, adcPin);
    adcIO.configure(hw::GpioPin::Mode::Analog);
 
    // DMA configuration
@@ -42,19 +67,18 @@ int main() {
    // ADC configuration
 
    // Configure the ADC clock divider
-   // Main clock div 4 -> 12MHz
-   Adc::setClockDivider(Adc::ClockDivider::div4);
+   Adc::setClockDivider(adcClockDivider);
    Adc adc(ADC1);
    // Reset the ADC to the default state
    adc.reset();
    // Add the 2 channels
-   adc.configureRegularChannel(0, Adc::Channel::CH7_PD4);
-   adc.configureRegularChannel(1, Adc::Channel::CH8_Vref);
+   adc.configureRegularChannel(0, pinChannel);
+   adc.configureRegularChannel(1, vrefChannel);
    // Use 2 channels for regular conversion
    adc.setRegularConversionCount(2);
    // Set the sampling time for the 2 channels
-   adc.setSamplingTime(Adc::Channel::CH7_PD4, Adc::SamplingCycles::ADCSampling241);
-   adc.setSamplingTime(Adc::Channel::CH8_Vref, Adc::SamplingCycles::ADCSampling241);
+   adc.setSamplingTime(pinChannel, samplingTime);
+   adc.setSamplingTime(vrefChannel, samplingTime);
    // Enable ADC DMA triggering
    adc.enableDMA();
    // Enable scan conversion
@@ -67,6 +91,11 @@ int main() {
    adc.enable();
    // Calibrate the ADC
    adc.calibrate();
+#if defined(CH32V30x_D8C)
+   // After the calibration: TSVREFE keeps the input buffer on and spoils the calibration
+   adc.enableInternalChannels();
+   delaymS(1); // start-up time of Vrefint
+#endif
 
    // Enable the DMA channel
    adcDmaChannel.enable();
@@ -81,13 +110,26 @@ int main() {
 
 void os_startup_initialize_hardware_early(void) {
    SystemInit();
+#if !defined(CH32V30x_D8C)
    SetSysClockTo_48MHz_HSI();
+#endif
 }
 
 void os_startup_initialize_hardware() {
+#if defined(CH32V30x_D8C)
+   // SystemInit ran before .data was copied, so read the clock back.
+   SystemCoreClockUpdate();
+   SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
+   // APB2 divided by 2: PCLK2 is 72 MHz, for the ADC clock limit. Do it before the USART starts.
+   RCC->CFGR0 = (RCC->CFGR0 & ~RCC_CFGR0_PPRE2_MASK) | ppre2Div2;
+   // USART1 on PA9/PA10, PB0 as analog input
+   RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPBEN | RCC_ADC1EN | RCC_AFIOEN | RCC_USART1EN);
+   RCC->AHBPCENR |= RCC_DMA1EN;
+#else
    SystemCoreClock = 48000000;
    SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
    // Enable peripheral clocks
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPCEN | RCC_IOPDEN | RCC_ADC1EN | RCC_AFIOEN | RCC_USART1EN);
    RCC->AHBPCENR |= RCC_DMA1EN;
+#endif
 }
