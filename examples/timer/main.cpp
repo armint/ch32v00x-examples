@@ -1,13 +1,15 @@
 #include <peripherals/GpioPin.h>
 #include <peripherals/Timer.h>
-#include <peripherals/systick.h>
 #include <startup-hooks.h>
+#include <utils/Timekeeping.h>
 
 int main() {
-   GpioPin led1(GPIOD, 4);
-   led1.configureOutput(GpioPin::OutputMode::PushPull, GpioPin::OutputSpeed::Output50MHz, true);
-   GpioPin led2(GPIOD, 5);
-   led2.configureOutput(GpioPin::OutputMode::PushPull, GpioPin::OutputSpeed::Output50MHz, true);
+   hw::GpioPin led1(GPIOD, 4);
+   led1.configure(hw::GpioPin::Mode::Alternate, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None,
+                  hw::GpioPin::Speed::VeryHigh);
+   hw::GpioPin led2(GPIOD, 5);
+   led2.configure(hw::GpioPin::Mode::Alternate, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None,
+                  hw::GpioPin::Speed::VeryHigh);
 #if defined(CH32V003)
    // Remap TIM2 full
    AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_TIM2_REMAP) | AFIO_PCFR1_TIM2_REMAP_PARTIALREMAP1;
@@ -39,14 +41,14 @@ int main() {
    }
 }
 
-void startup_initialize_hardware_early(void) {
+void os_startup_initialize_hardware_early(void) {
    SystemInit();
    SetSysClockTo_48MHz_HSI();
 }
 
-void startup_initialize_hardware() {
+void os_startup_initialize_hardware() {
    SystemCoreClock = 48000000;
-   initSysTick(SystemCoreClock / 1000); /* 1ms config */
+   SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
    // Enable peripheral clocks
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPCEN | RCC_IOPDEN | RCC_AFIOEN);
    RCC->APB1PCENR |= RCC_TIM2EN;

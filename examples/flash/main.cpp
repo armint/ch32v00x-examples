@@ -1,11 +1,11 @@
-#include <utils/delay.h>
+#include <delaybusywait.h>
 #include <peripherals/Flash.h>
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>
 
 #include "DebugSerial.h"
 #include "Version.h"
-#include "peripherals/systick.h"
+#include <utils/Timekeeping.h>
 #include <wch_device.h>
 
 extern "C" void USART1_IRQHandler(void) {
@@ -35,8 +35,8 @@ int main() {
                        " (GCC " STR(__GNUC__) "." STR(__GNUC_MINOR__) "." STR(__GNUC_PATCHLEVEL__) ")");
    debugSerial.println("System clock: %u Hz", SystemCoreClock);
 
-   GpioPin led(GPIOD, 4);
-   led.configureOutput(GpioPin::OutputMode::PushPull, GpioPin::OutputSpeed::Output50MHz);
+   hw::GpioPin led(GPIOD, 4);
+   led.configure(hw::GpioPin::Mode::Output, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None, hw::GpioPin::Speed::VeryHigh);
 
    debugSerial.println("Reading target flash address: %p", FLASH_TARGET_ADDRESS);
    uint32_t current_val = *static_cast<volatile uint32_t *>(FLASH_TARGET_ADDRESS);
@@ -82,14 +82,14 @@ int main() {
    }
 }
 
-void startup_initialize_hardware_early(void) {
+void os_startup_initialize_hardware_early(void) {
    SystemInit();
    SetSysClockTo_48MHz_HSI();
 }
 
-void startup_initialize_hardware() {
+void os_startup_initialize_hardware() {
    SystemCoreClock = 48000000;
-   initSysTick(SystemCoreClock / 1000); /* 1ms config */
+   SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
    // Enable peripheral clocks
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPCEN | RCC_IOPDEN | RCC_AFIOEN | RCC_USART1EN);
 }
