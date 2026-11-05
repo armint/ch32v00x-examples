@@ -7,6 +7,10 @@
 #include <startup-hooks.h>
 #include <utils/Timekeeping.h>
 
+void USART1_IRQHandler(void) {
+   debugSerial.handleInterrupt();
+}
+
 int main() {
    debugSerial.initialize();
    debugSerial.println("ADC DMA Example " VERSION_STRING
