@@ -232,6 +232,10 @@ IF (CMAKE_CROSSCOMPILING)
     add_subdirectory(examples/debugserial)
     add_subdirectory(examples/debugserial_echo)
     add_subdirectory(examples/fastpin)
+    # The USB device driver of ch32v00x-system exists only for CH32V307.
+    IF (MCU MATCHES CH32V307_D8C)
+        add_subdirectory(examples/usb-loopback)
+    ENDIF ()
     # The CH32V307 has the start-up, clock, GPIO, USART and USB device code so far.
     IF (NOT MCU MATCHES CH32V307_D8C)
         # The ADC driver of ch32v00x-system exists only for CH32V00x. CH32V208 has no ADC driver yet.

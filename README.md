@@ -24,6 +24,7 @@ The project is organized into several directories:
     - `fastpin`: Hardware test of `hw::FastPin`: pin writes, pin reads and the direction switch. The LED shows the result. The LED must light when its pin is high. One cycle is 3 short flashes, then 0.5 s on, 0.5 s off, 0.5 s on, then 1 s off. In the 0.5 s off phase, the pin is a floating input. If the LED stays on for 1.5 s, the direction switch does not work. If the LED stays on without a pause, a self-check failed: the read of the pin level, or the CNF/MODE field of the pin. If the LED stays off, the test also fails: the program does not run, or the pin does not go high. On CH32V208 and CH32V307, the self-check also sets PB8 to an input with pull-down and back to a floating input. This checks the CFGHR register (pins 8-15).
     - `flash`: Flash memory writing example.
     - `timer`: Timer peripheral usage example.
+    - `usb-loopback`: Hardware test of `hw::UsbDevice` on CH32V307 (USBHS on PB6 and PB7). The device enumerates with one vendor interface `CMSIS-DAP v2` and sends each bulk OUT packet back on the bulk IN endpoint. The host script `loopback.py` (Python 3 and pyusb) does the checks and shows `PASS`. Refer to `examples/usb-loopback/README.md`. This example builds only for CH32V307_D8C.
 - **`cmake/`**: Contains CMake modules and helper scripts for the build system.
 
 ## Supported Hardware
@@ -33,7 +34,7 @@ The project currently supports the following MCUs:
 - CH32V003
 - CH32V006 (Default)
 - CH32V208_D8W
-- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo and connect_interrupt build. The library has the start-up, clock, GPIO, SysTick, USART and USB device code for this chip.
+- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt and usb-loopback build. The library has the start-up, clock, GPIO, SysTick, USART and USB device code for this chip.
   ADC, DMA, EXTI, flash, I2C and timer are missing.
   The examples drive the blue LED on PB4 of the YD-CH32V307VCT6 board. The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud. The clock is 144 MHz from the 8 MHz crystal.
 
