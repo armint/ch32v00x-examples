@@ -1,11 +1,11 @@
 #include "DebugSerial.h"
 #include "Version.h"
-#include <utils/delay.h>
+#include <delaybusywait.h>
 #include <peripherals/Adc.h>
 #include <peripherals/Dma.h>
 #include <peripherals/GpioPin.h>
-#include <peripherals/systick.h>
 #include <startup-hooks.h>
+#include <utils/Timekeeping.h>
 
 int main() {
    debugSerial.initialize();
@@ -17,8 +17,8 @@ int main() {
 
 
    // Configure the IO for analog input
-   GpioPin adcIO(GPIOD, 4);
-   adcIO.configureInput(GpioPin::InputMode::Analog);
+   hw::GpioPin adcIO(GPIOD, 4);
+   adcIO.configure(hw::GpioPin::Mode::Analog);
 
    // DMA configuration
    // Channel 1 is for the ADC
@@ -75,14 +75,14 @@ int main() {
    }
 }
 
-void startup_initialize_hardware_early(void) {
+void os_startup_initialize_hardware_early(void) {
    SystemInit();
    SetSysClockTo_48MHz_HSI();
 }
 
-void startup_initialize_hardware() {
+void os_startup_initialize_hardware() {
    SystemCoreClock = 48000000;
-   initSysTick(SystemCoreClock / 1000); /* 1ms config */
+   SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
    // Enable peripheral clocks
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPCEN | RCC_IOPDEN | RCC_ADC1EN | RCC_AFIOEN | RCC_USART1EN);
    RCC->AHBPCENR |= RCC_DMA1EN;

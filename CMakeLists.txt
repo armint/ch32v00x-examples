@@ -227,7 +227,8 @@ IF (CMAKE_CROSSCOMPILING)
 
     include(cmake/examples.cmake)
 
-    # The CH32V307 has only the start-up, clock and GPIO code so far. Only blink builds for it.
+    # The CH32V307 has only the start-up, clock and GPIO code so far. Only blink and fastpin build for it.
+    add_subdirectory(examples/fastpin)
     IF (MCU MATCHES CH32V307_D8C)
         add_subdirectory(examples/blink)
     ELSE ()

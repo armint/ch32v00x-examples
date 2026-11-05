@@ -1,9 +1,9 @@
 #include <DebugSerial.h>
+#include <delaybusywait.h>
 #include <peripherals/GpioPin.h>
 #include <peripherals/I2C.h>
-#include <peripherals/systick.h>
 #include <startup-hooks.h>
-#include <utils/delay.h>
+#include <utils/Timekeeping.h>
 #include <wch_device.h>
 
 void i2c_init(I2c &i2c) {
@@ -15,7 +15,8 @@ bool i2c_start(I2c &i2c) {
    i2c.startCondition();
    uint32_t timeout = 100000;
    while(!i2c.startSent()) {
-      if(--timeout == 0) return false;
+      if(--timeout == 0)
+         return false;
    }
    return true;
 }
@@ -33,9 +34,11 @@ bool i2c_send_address(I2c &i2c, uint8_t address, bool isRead, bool clearAddr = t
          i2c_stop(i2c);
          return false;
       }
-      if(--timeout == 0) return false;
+      if(--timeout == 0)
+         return false;
    }
-   if(clearAddr) (void)i2c.getStatus2(); // Clear ADDR flag
+   if(clearAddr)
+      (void)i2c.getStatus2(); // Clear ADDR flag
    return true;
 }
 
@@ -47,7 +50,8 @@ bool i2c_write_byte(I2c &i2c, uint8_t data) {
          i2c.clearErrorFlags();
          return false;
       }
-      if(--timeout == 0) return false;
+      if(--timeout == 0)
+         return false;
    }
    return true;
 }
@@ -60,7 +64,8 @@ uint8_t i2c_read_byte(I2c &i2c, bool ack) {
 
    uint32_t timeout = 100000;
    while(!i2c.rxNotEmpty()) {
-      if(--timeout == 0) return 0xFF;
+      if(--timeout == 0)
+         return 0xFF;
    }
    return i2c.getData();
 }
@@ -69,10 +74,10 @@ int main() {
    debugSerial.initialize();
    debugSerial.println("I2C Master Example");
 
-   GpioPin sda(GPIOC, 1);
-   sda.configureOutput(GpioPin::OutputMode::OpenDrain, GpioPin::OutputSpeed::Output10MHz, true);
-   GpioPin scl(GPIOC, 2);
-   scl.configureOutput(GpioPin::OutputMode::OpenDrain, GpioPin::OutputSpeed::Output10MHz, true);
+   hw::GpioPin sda(GPIOC, 1);
+   sda.configure(hw::GpioPin::Mode::Alternate, hw::GpioPin::OutputType::OpenDrain, hw::GpioPin::Pull::None, hw::GpioPin::Speed::High);
+   hw::GpioPin scl(GPIOC, 2);
+   scl.configure(hw::GpioPin::Mode::Alternate, hw::GpioPin::OutputType::OpenDrain, hw::GpioPin::Pull::None, hw::GpioPin::Speed::High);
 
    I2c i2c(I2C1);
    i2c_init(i2c);
@@ -100,13 +105,13 @@ int main() {
       if(i2c_start(i2c)) {
          if(i2c_send_address(i2c, slaveAddr, false)) {
             i2c_write_byte(i2c, memAddr);
-            
+
             // Re-start for read
             if(i2c_start(i2c)) {
                if(i2c_send_address(i2c, slaveAddr, true, false)) { // Don't clear ADDR yet
-                  i2c.disableAck(); // Clear ACK before clearing ADDR
-                  (void)i2c.getStatus2(); // Now clear ADDR
-                  i2c_stop(i2c); // Generate stop
+                  i2c.disableAck();                                // Clear ACK before clearing ADDR
+                  (void)i2c.getStatus2();                          // Now clear ADDR
+                  i2c_stop(i2c);                                   // Generate stop
                   readValue = i2c_read_byte(i2c, false);
                }
             }
@@ -127,14 +132,14 @@ int main() {
    }
 }
 
-void startup_initialize_hardware_early(void) {
+void os_startup_initialize_hardware_early(void) {
    SystemInit();
    SetSysClockTo_48MHz_HSI();
 }
 
-void startup_initialize_hardware() {
+void os_startup_initialize_hardware() {
    SystemCoreClock = 48000000;
-   initSysTick(SystemCoreClock / 1000); /* 1ms config */
+   SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
    // Enable peripheral clocks
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPCEN | RCC_IOPDEN | RCC_AFIOEN | RCC_USART1EN);
    RCC->APB1PCENR |= RCC_I2C1EN;
