@@ -37,7 +37,7 @@ The project currently supports the following MCUs:
 - CH32V006 (Default)
 - CH32V208_D8W
 - CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x and usb-loopback build. The library has the start-up, clock, GPIO, SysTick, USART, ADC and USB device code for this chip.
-  ADC, DMA, EXTI, flash, I2C and timer are missing.
+  DMA, EXTI, flash, I2C and timer are missing.
   The examples drive the blue LED on PB4 of the YD-CH32V307VCT6 board. The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud. The clock is 144 MHz from the 8 MHz crystal.
 
 ## Getting Started
