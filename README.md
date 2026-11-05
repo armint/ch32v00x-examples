@@ -17,6 +17,7 @@ The project is organized into several directories:
     - **`ch32v00x-art/`**: Bridge library implementing `libArT` interfaces (like `SerialWritable`) using `ch32v00x-system`.
 - **`examples/`**: Demonstration projects showing how to use the system and libraries.
     - `adc-dma`: Analog-to-Digital Converter example using DMA.
+    - `adc-v30x`: Hardware test of the `Adc` driver on CH32V307. It reads Vrefint (channel 17) and PB0 (channel 8, header P2-29) once a second and prints the raw values and the VDDA estimate on USART1. Expect about 1490 counts for Vrefint at 3.3 V. PB0 reads about 4095 on 3V3 and about 0 on GND. This example builds only for CH32V307_D8C.
     - `basicdebugserial`: Simple serial communication for debugging.
     - `blink`: Basic LED blinking example.
     - `clock-time`: Hardware test of the clock and time base on CH32V307. It prints the clock source (PLL or HSI fallback) and `SystemCoreClock` on USART1, then checks `getUptimeTicks()` against `delaymS()` for 10, 100 and 1000 ms. The serial line shows `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL. This example builds only for CH32V307_D8C.
@@ -35,8 +36,8 @@ The project currently supports the following MCUs:
 - CH32V003
 - CH32V006 (Default)
 - CH32V208_D8W
-- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time and usb-loopback build. The library has the start-up, clock, GPIO, SysTick, USART and USB device code for this chip.
-  ADC, DMA, EXTI, flash, I2C and timer are missing.
+- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x and usb-loopback build. The library has the start-up, clock, GPIO, SysTick, USART, ADC and USB device code for this chip.
+  DMA, EXTI, flash, I2C and timer are missing.
   The examples drive the blue LED on PB4 of the YD-CH32V307VCT6 board. The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud. The clock is 144 MHz from the 8 MHz crystal.
 
 ## Getting Started
