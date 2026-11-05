@@ -240,16 +240,16 @@ IF (CMAKE_CROSSCOMPILING)
         # The ADC driver of ch32v00x-system exists for CH32V307 with ADC1 and ADC2.
         add_subdirectory(examples/adc-v30x)
     ENDIF ()
-    # The CH32V307 has the start-up, clock, GPIO, USART, ADC and USB device code so far.
+    # CH32V208 has no ADC driver yet.
+    IF (NOT MCU MATCHES CH32V208_D8W)
+        add_subdirectory(examples/adc-dma)
+    ENDIF ()
+    add_subdirectory(examples/timer)
+    # The CH32V307 has no flash and I2C drivers yet.
     IF (NOT MCU MATCHES CH32V307_D8C)
-        # adc-dma needs the DMA driver, which CH32V307 does not have yet. CH32V208 has no ADC driver yet.
-        IF (NOT MCU MATCHES CH32V208_D8W)
-            add_subdirectory(examples/adc-dma)
-        ENDIF ()
         add_subdirectory(examples/flash)
         add_subdirectory(examples/i2c-master)
         add_subdirectory(examples/i2c-slave)
-        add_subdirectory(examples/timer)
     ENDIF ()
 else ()
 endif ()

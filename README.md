@@ -16,7 +16,7 @@ The project is organized into several directories:
         - Various utility functions (JSON, CRC, etc.)
     - **`ch32v00x-art/`**: Bridge library implementing `libArT` interfaces (like `SerialWritable`) using `ch32v00x-system`.
 - **`examples/`**: Demonstration projects showing how to use the system and libraries.
-    - `adc-dma`: Analog-to-Digital Converter example using DMA.
+    - `adc-dma`: Analog-to-Digital Converter example using DMA. DMA1 channel 1 copies two ADC channels into memory in a loop. The program prints the two values on USART1 every 500 ms. On CH32V307, the channels are PB0 (channel 8, header P2-29) and Vrefint (channel 17). Expect about 1490 counts for Vrefint at 3.3 V.
     - `adc-v30x`: Hardware test of the `Adc` driver on CH32V307. It reads Vrefint (channel 17) and PB0 (channel 8, header P2-29) once a second and prints the raw values and the VDDA estimate on USART1. Expect about 1490 counts for Vrefint at 3.3 V. PB0 reads about 4095 on 3V3 and about 0 on GND. This example builds only for CH32V307_D8C.
     - `basicdebugserial`: Simple serial communication for debugging.
     - `blink`: Basic LED blinking example.
@@ -25,7 +25,7 @@ The project is organized into several directories:
     - `debugserial`: Advanced serial communication with two ring buffers to reduce the processor load.
     - `fastpin`: Hardware test of `hw::FastPin`: pin writes, pin reads and the direction switch. The LED shows the result. The LED must light when its pin is high. One cycle is 3 short flashes, then 0.5 s on, 0.5 s off, 0.5 s on, then 1 s off. In the 0.5 s off phase, the pin is a floating input. If the LED stays on for 1.5 s, the direction switch does not work. If the LED stays on without a pause, a self-check failed: the read of the pin level, or the CNF/MODE field of the pin. If the LED stays off, the test also fails: the program does not run, or the pin does not go high. On CH32V208 and CH32V307, the self-check also sets PB8 to an input with pull-down and back to a floating input. This checks the CFGHR register (pins 8-15).
     - `flash`: Flash memory writing example.
-    - `timer`: Timer peripheral usage example.
+    - `timer`: Timer peripheral usage example. Two timer channels drive two LEDs with PWM, without code in the main loop. One period is 1 s. The first LED is on for the first 100 ms, and the second LED is on for the last 100 ms. On CH32V307, TIM2 channel 1 drives the LED on PA15 and TIM3 channel 1 drives the blue LED on PB4. CH32V002, CH32V003 and CH32V006 use TIM2 channels 3 and 4 on PD4 and PD5.
     - `usb-loopback`: Hardware test of `hw::UsbDevice` on CH32V307 (USBHS on PB6 and PB7). The device enumerates with one vendor interface `CMSIS-DAP v2` and sends each bulk OUT packet back on the bulk IN endpoint. The host script `loopback.py` (Python 3 and pyusb) does the checks and shows `PASS`. Refer to `examples/usb-loopback/README.md`. This example builds only for CH32V307_D8C.
 - **`cmake/`**: Contains CMake modules and helper scripts for the build system.
 
@@ -36,8 +36,8 @@ The project currently supports the following MCUs:
 - CH32V003
 - CH32V006 (Default)
 - CH32V208_D8W
-- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x and usb-loopback build. The library has the start-up, clock, GPIO, SysTick, USART, ADC and USB device code for this chip.
-  DMA, EXTI, flash, I2C and timer are missing.
+- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x, adc-dma, timer and usb-loopback build. The library has the start-up, clock, GPIO (with AFIO and EXTI), SysTick, USART, ADC, DMA, timer and USB device code for this chip.
+  Flash and I2C are missing.
   The examples drive the blue LED on PB4 of the YD-CH32V307VCT6 board. The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud. The clock is 144 MHz from the 8 MHz crystal.
 
 ## Getting Started
