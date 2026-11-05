@@ -170,8 +170,7 @@ if (CMAKE_CROSSCOMPILING)
     endif ()
 
 
-    # ch32v00x-art needs the USART driver, which CH32V307 does not have yet.
-    if (NOT TARGET ch32v00x-art AND NOT MCU MATCHES CH32V307_D8C)
+    if (NOT TARGET ch32v00x-art)
         add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ch32v00x-art" "${CMAKE_CURRENT_BINARY_DIR}/ch32v00x-art")
     endif ()
 endif()
@@ -227,20 +226,18 @@ IF (CMAKE_CROSSCOMPILING)
 
     include(cmake/examples.cmake)
 
-    # The CH32V307 has only the start-up, clock and GPIO code so far. Only blink and fastpin build for it.
+    add_subdirectory(examples/blink)
+    add_subdirectory(examples/basicdebugserial)
+    add_subdirectory(examples/connect_interrupt)
+    add_subdirectory(examples/debugserial)
+    add_subdirectory(examples/debugserial_echo)
     add_subdirectory(examples/fastpin)
-    IF (MCU MATCHES CH32V307_D8C)
-        add_subdirectory(examples/blink)
-    ELSE ()
+    # The CH32V307 has the start-up, clock, GPIO, USART and USB device code so far.
+    IF (NOT MCU MATCHES CH32V307_D8C)
         # The ADC driver of ch32v00x-system exists only for CH32V00x. CH32V208 has no ADC driver yet.
         IF (NOT MCU MATCHES CH32V208_D8W)
             add_subdirectory(examples/adc-dma)
         ENDIF ()
-        add_subdirectory(examples/blink)
-        add_subdirectory(examples/basicdebugserial)
-        add_subdirectory(examples/connect_interrupt)
-        add_subdirectory(examples/debugserial)
-        add_subdirectory(examples/debugserial_echo)
         add_subdirectory(examples/flash)
         add_subdirectory(examples/i2c-master)
         add_subdirectory(examples/i2c-slave)
