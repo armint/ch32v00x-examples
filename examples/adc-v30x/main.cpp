@@ -58,13 +58,13 @@ int main() {
    adc.reset();
    RCC->CFGR0 = (RCC->CFGR0 & ~RCC_CFGR0_PPRE2_MASK) | ppre2Div2;
    Adc::setClockDivider(Adc::ClockDivider::div8);
-   adc.enableInternalChannels();
    adc.setSamplingTime(Adc::Channel::CH17_Vref, Adc::SamplingCycles::ADCSampling239_5); // at least 17.1 us
    adc.setSamplingTime(Adc::Channel::CH8_PB0, Adc::SamplingCycles::ADCSampling239_5);
    adc.setRegularConversionTrigger(Adc::RegularTrigger::SWSTART);
    adc.enable();
+   adc.calibrate(); // before the internal channels: TSVREFE keeps the input buffer on
+   adc.enableInternalChannels();
    delaymS(1); // start-up time of Vrefint
-   adc.calibrate();
    RCC->CFGR0 &= ~RCC_CFGR0_PPRE2_MASK;
 
    while(true) {
