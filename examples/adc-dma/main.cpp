@@ -1,7 +1,7 @@
 #include "DebugSerial.h"
 #include "Version.h"
+#include <Adc.h>
 #include <delaybusywait.h>
-#include <peripherals/Adc.h>
 #include <peripherals/Dma.h>
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>
@@ -13,10 +13,10 @@ namespace {
 // Expect about 1490 counts for Vrefint at VDDA = 3.3 V.
 GPIO_TypeDef *const adcPort = GPIOB;
 constexpr uint8_t adcPin = 0;
-constexpr Adc::Channel pinChannel = Adc::Channel::CH8_PB0;
-constexpr Adc::Channel vrefChannel = Adc::Channel::CH17_Vref;
+constexpr Adc::Channel pinChannel = Adc::Channel::PB0;
+constexpr Adc::Channel vrefChannel = Adc::Channel::Vrefint;
 // Vrefint needs at least 17.1 us
-constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::ADCSampling239_5;
+constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::Cycles239_5;
 // PCLK2 is 72 MHz (see os_startup_initialize_hardware), div 8 -> 9 MHz. The limit is 14 MHz.
 constexpr Adc::ClockDivider adcClockDivider = Adc::ClockDivider::div8;
 // APB2 prescaler value "divide by 2" in RCC_CFGR0.PPRE2
@@ -24,9 +24,9 @@ constexpr uint32_t ppre2Div2 = 4ul << 11;
 #else
 GPIO_TypeDef *const adcPort = GPIOD;
 constexpr uint8_t adcPin = 4;
-constexpr Adc::Channel pinChannel = Adc::Channel::CH7_PD4;
-constexpr Adc::Channel vrefChannel = Adc::Channel::CH8_Vref;
-constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::ADCSampling241;
+constexpr Adc::Channel pinChannel = Adc::Channel::PD4;
+constexpr Adc::Channel vrefChannel = Adc::Channel::Vrefint;
+constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::Cycles241;
 // Main clock div 4 -> 12MHz
 constexpr Adc::ClockDivider adcClockDivider = Adc::ClockDivider::div4;
 #endif
