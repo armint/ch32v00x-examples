@@ -8,10 +8,10 @@
 //
 // The start-up code runs PCLK2 at 144 MHz. The ADC clock must not exceed
 // 14 MHz and the largest prescaler gives 18 MHz. Thus the start-up hook
-// divides APB2 by 2 (ADC clock 9 MHz) before the USART starts. Usart reads
-// PPRE2, so the baud rate stays right.
+// divides APB2 by 2 before the USART starts, and Adc::configureClock() then
+// selects /6 (ADC clock 12 MHz). Usart reads PPRE2, so the baud rate stays right.
+#include <Adc.h>
 #include <delaybusywait.h>
-#include <peripherals/Adc.h>
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>
 #include <utils/Timekeeping.h>
@@ -27,17 +27,12 @@ struct Reading {
    uint16_t pb0;
 };
 
-uint16_t convert(const Adc &adc, Adc::Channel channel) {
-   adc.configureRegularChannel(0, channel);
-   adc.setRegularConversionCount(1);
-   adc.start();
-   while(!adc.isConversionComplete()) {
-   }
-   return adc.value(); // Reading the data register clears the flag
-}
-
 Reading measure(const Adc &adc) {
-   return Reading{ convert(adc, Adc::Channel::CH17_Vref), convert(adc, Adc::Channel::CH8_PB0) };
+   Reading r{ 0, 0 };
+   if(!adc.convert(Adc::Vrefint, r.vref) || !adc.convert(Adc::PB0, r.pb0)) {
+      basicDebugSerial.println("ADC conversion did not end");
+   }
+   return r;
 }
 } // namespace
 
@@ -48,15 +43,17 @@ int main() {
    hw::GpioPin pb0(GPIOB, 0);
    pb0.configure(hw::GpioPin::Mode::Analog);
 
-   Adc adc(ADC1);
-   adc.enableClock();
-   adc.reset();
-   Adc::setClockDivider(Adc::ClockDivider::div8);
-   adc.setSamplingTime(Adc::Channel::CH17_Vref, Adc::SamplingCycles::ADCSampling239_5); // at least 17.1 us
-   adc.setSamplingTime(Adc::Channel::CH8_PB0, Adc::SamplingCycles::ADCSampling239_5);
-   adc.setRegularConversionTrigger(Adc::RegularTrigger::SWSTART);
+   Adc::enableClock();
+   Adc::reset();
+   // PCLK2 is 72 MHz: the smallest divider under 14 MHz is /6, 12 MHz
+   basicDebugSerial.println("ADC clock %lu Hz", Adc::configureClock());
+   const Adc adc(ADC1);
+   adc.setSamplingTime(Adc::Vrefint, Adc::SamplingCycles::Cycles239_5); // at least 17.1 us
+   adc.setSamplingTime(Adc::PB0, Adc::SamplingCycles::Cycles239_5);
    adc.enable();
-   adc.calibrate(); // before the internal channels: TSVREFE keeps the input buffer on
+   if(!adc.calibrate()) { // before the internal channels: TSVREFE keeps the input buffer on
+      basicDebugSerial.println("ADC calibration failed");
+   }
    adc.enableInternalChannels();
    delaymS(1); // start-up time of Vrefint
 
