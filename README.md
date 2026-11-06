@@ -24,7 +24,8 @@ The project is organized into several directories:
     - `connect_interrupt`: Example how to connect a method to an interrupt at runtime.
     - `debugserial`: Advanced serial communication with two ring buffers to reduce the processor load.
     - `fastpin`: Hardware test of `hw::FastPin`: pin writes, pin reads and the direction switch. The LED shows the result. The LED must light when its pin is high. One cycle is 3 short flashes, then 0.5 s on, 0.5 s off, 0.5 s on, then 1 s off. In the 0.5 s off phase, the pin is a floating input. If the LED stays on for 1.5 s, the direction switch does not work. If the LED stays on without a pause, a self-check failed: the read of the pin level, or the CNF/MODE field of the pin. If the LED stays off, the test also fails: the program does not run, or the pin does not go high. On CH32V208 and CH32V307, the self-check also sets PB8 to an input with pull-down and back to a floating input. This checks the CFGHR register (pins 8-15).
-    - `flash`: Flash memory writing example.
+    - `flash`: Flash memory writing example. It does not build for CH32V307_D8C.
+    - `flash-v30x`: Hardware test of the `Flash` driver on CH32V307. It uses the last two 256-byte pages of the 256 KB code area. The log page holds 128 half-word slots, as the settings page of the firmware. Each start programs the next slot with `program_halfword()`. The example erases the log page when it is full. Each start also erases the second page and programs it with `write_buffer()`. The serial line shows each check and then `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL. Press RESET to check the values of the previous start after a reset. The first start after a new image shows `no log yet`. That is not a failure. An erased half-word reads `0xE339`, not `0xFFFF` (RM 32.5.4). This example builds only for CH32V307_D8C.
     - `timer`: Timer peripheral usage example. Two timer channels drive two LEDs with PWM, without code in the main loop. One period is 1 s. The first LED is on for the first 100 ms, and the second LED is on for the last 100 ms. On CH32V307, TIM2 channel 1 drives the LED on PA15 and TIM3 channel 1 drives the blue LED on PB4. CH32V002, CH32V003 and CH32V006 use TIM2 channels 3 and 4 on PD4 and PD5.
     - `usb-loopback`: Hardware test of `hw::UsbDevice` on CH32V307 (USBHS on PB6 and PB7). The device enumerates with one vendor interface `CMSIS-DAP v2` and sends each bulk OUT packet back on the bulk IN endpoint. The host script `loopback.py` (Python 3 and pyusb) does the checks and shows `PASS`. Refer to `examples/usb-loopback/README.md`. This example builds only for CH32V307_D8C.
     - `usb-double-buffer`: Hardware test of the double-buffered bulk OUT endpoint of `hw::UsbDevice` on CH32V307. The device checks numbered packets while it is slow on purpose, and the host script `doublebuffer.py` (Python 3 and pyusb) shows `PASS`. It checks the `UEP_BUF_MOD` bit and the buffer order. Refer to `examples/usb-double-buffer/README.md`. This example builds only for CH32V307_D8C.
@@ -37,8 +38,8 @@ The project currently supports the following MCUs:
 - CH32V003
 - CH32V006 (Default)
 - CH32V208_D8W
-- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x, adc-dma, timer, usb-loopback and usb-double-buffer build. The library has the start-up, clock, GPIO (with AFIO and EXTI), SysTick, USART, ADC, DMA, timer and USB device code for this chip.
-  Flash and I2C are missing.
+- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x, adc-dma, flash-v30x, timer, usb-loopback and usb-double-buffer build. The library has the start-up, clock, GPIO (with AFIO and EXTI), SysTick, USART, ADC, DMA, timer, flash and USB device code for this chip.
+  I2C is missing.
   The examples drive the blue LED on PB4 of the YD-CH32V307VCT6 board. The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud. The clock is 144 MHz from the 8 MHz crystal.
 
 ## Getting Started
