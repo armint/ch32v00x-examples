@@ -27,6 +27,7 @@ The project is organized into several directories:
     - `flash`: Flash memory writing example.
     - `timer`: Timer peripheral usage example. Two timer channels drive two LEDs with PWM, without code in the main loop. One period is 1 s. The first LED is on for the first 100 ms, and the second LED is on for the last 100 ms. On CH32V307, TIM2 channel 1 drives the LED on PA15 and TIM3 channel 1 drives the blue LED on PB4. CH32V002, CH32V003 and CH32V006 use TIM2 channels 3 and 4 on PD4 and PD5.
     - `usb-loopback`: Hardware test of `hw::UsbDevice` on CH32V307 (USBHS on PB6 and PB7). The device enumerates with one vendor interface `CMSIS-DAP v2` and sends each bulk OUT packet back on the bulk IN endpoint. The host script `loopback.py` (Python 3 and pyusb) does the checks and shows `PASS`. Refer to `examples/usb-loopback/README.md`. This example builds only for CH32V307_D8C.
+    - `usb-double-buffer`: Hardware test of the double-buffered bulk OUT endpoint of `hw::UsbDevice` on CH32V307. The device checks numbered packets while it is slow on purpose, and the host script `doublebuffer.py` (Python 3 and pyusb) shows `PASS`. It checks the `UEP_BUF_MOD` bit and the buffer order. Refer to `examples/usb-double-buffer/README.md`. This example builds only for CH32V307_D8C.
 - **`cmake/`**: Contains CMake modules and helper scripts for the build system.
 
 ## Supported Hardware
@@ -36,7 +37,7 @@ The project currently supports the following MCUs:
 - CH32V003
 - CH32V006 (Default)
 - CH32V208_D8W
-- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x, adc-dma, timer and usb-loopback build. The library has the start-up, clock, GPIO (with AFIO and EXTI), SysTick, USART, ADC, DMA, timer and USB device code for this chip.
+- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x, adc-dma, timer, usb-loopback and usb-double-buffer build. The library has the start-up, clock, GPIO (with AFIO and EXTI), SysTick, USART, ADC, DMA, timer and USB device code for this chip.
   Flash and I2C are missing.
   The examples drive the blue LED on PB4 of the YD-CH32V307VCT6 board. The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud. The clock is 144 MHz from the 8 MHz crystal.
 
