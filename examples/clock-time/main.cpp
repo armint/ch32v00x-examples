@@ -42,11 +42,16 @@ static bool checkCycleCounter() {
    while(getUptimeTicks() == tick) {
    }
    const timestamp_t firstTick = tick = getUptimeTicks();
-   const uint32_t firstCycles = cycles();
-   uint32_t start = firstCycles;
+   uint32_t start = cycles();
    for(unsigned i = 0; i < intervals; ++i) {
       timestamp_t now;
+      // A tick that stops (a compare value that the counter has passed) must end in FAIL and not in a hang:
+      // the wait ends after two intervals of cycles (below 2^32 at 144 MHz).
       while((now = getUptimeTicks()) < tick + 1000) {
+         if(cycles() - start > 2u * 1000u * cyclesPerTick) {
+            basicDebugSerial.println("interval %u: tick stopped at %u: FAIL", i, static_cast<unsigned>(now - tick));
+            return false;
+         }
       }
       const uint32_t cyclesNow = cycles();
       const uint32_t elapsed = cyclesNow - start; // modulo 2^32
@@ -65,13 +70,10 @@ static bool checkCycleCounter() {
          basicDebugSerial.println("%u s, worst error %u cycles", i + 1, worst);
       }
    }
-   // The whole run: the cycles of 70 s are 64-bit sums of the intervals, so no wrap hides an error.
    const uint64_t ticks = static_cast<uint64_t>(tick - firstTick);
-   const uint32_t lastCycles = start;
-   const uint32_t lastElapsed = lastCycles - firstCycles; // modulo 2^32, only for the print
    const bool ok = failed == 0;
-   basicDebugSerial.println("%u ticks, %u intervals out of tolerance, worst error %u cycles, last cycle count %u: %s",
-                            static_cast<unsigned>(ticks), failed, worst, lastElapsed, ok ? "ok" : "FAIL");
+   basicDebugSerial.println("%u ticks, %u intervals out of tolerance, worst error %u cycles: %s", static_cast<unsigned>(ticks), failed,
+                            worst, ok ? "ok" : "FAIL");
    return ok;
 }
 
