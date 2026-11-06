@@ -26,20 +26,20 @@ constexpr uint16_t ticksPerPeriod = 1000;
 #endif
 
 /// Count up with the prescaler above and reload once per period (1 s).
-void configureTimeBase(const Timer &timer) {
-   timer.disable();
+void configureTimeBase(const hw::Timer &timer) {
+   timer.disableCounter();
    timer.setPrescaler(prescaler);
-   timer.setReloadValue(ticksPerPeriod - 1);
-   timer.setDirection(Timer::Direction::Up);
+   timer.setAutoReload(ticksPerPeriod - 1);
+   timer.setDirectionDown(false);
 }
 
 /// Drive a channel output with the given PWM mode and compare value.
-void configurePwm(const Timer &timer, Timer::OCChannel channel, Timer::OutputCompareMode mode, uint16_t compareValue) {
-   timer.setCaptureCompareValue(channel, compareValue);
-   timer.disableOutputComparePreload(channel);
-   timer.setOutputCompareMode(channel, mode);
-   timer.enableCaptureCompare(channel);
-   timer.setCaptureComparePolarity(channel, Timer::Polarity::High);
+void configurePwm(const hw::Timer &timer, hw::Timer::Channel channel, hw::Timer::OcMode mode, uint16_t compareValue) {
+   timer.setCompare(channel, compareValue);
+   timer.disableOcPreload(channel);
+   timer.setOcMode(channel, mode);
+   timer.enableChannel(channel);
+   timer.setCaptureComparePolarity(channel, hw::Timer::Polarity::High);
 }
 } // namespace
 
@@ -49,10 +49,10 @@ int main() {
    hw::GpioPin led2(GPIOB, 4);                         // blue LED
    hw::Afio::remapTim2(hw::Afio::Tim2Remap::Partial1); // TIM2 CH1 on PA15
    hw::Afio::remapTim3(hw::Afio::Tim3Remap::Partial);  // TIM3 CH1 on PB4
-   Timer timer1(TIM2);
-   Timer timer2(TIM3);
-   constexpr Timer::OCChannel led1Channel = Timer::OCChannel::Channel1;
-   constexpr Timer::OCChannel led2Channel = Timer::OCChannel::Channel1;
+   hw::Timer timer1(TIM2);
+   hw::Timer timer2(TIM3);
+   constexpr hw::Timer::Channel led1Channel = hw::Timer::Channel::Ch1;
+   constexpr hw::Timer::Channel led2Channel = hw::Timer::Channel::Ch1;
 #else
    hw::GpioPin led1(GPIOD, 4);
    hw::GpioPin led2(GPIOD, 5);
@@ -61,10 +61,10 @@ int main() {
    AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_TIM2_REMAP) | AFIO_PCFR1_TIM2_REMAP_PARTIALREMAP1;
 #endif
    // Both LEDs are on channels of TIM2
-   Timer timer1(TIM2);
-   Timer timer2(TIM2);
-   constexpr Timer::OCChannel led1Channel = Timer::OCChannel::Channel3;
-   constexpr Timer::OCChannel led2Channel = Timer::OCChannel::Channel4;
+   hw::Timer timer1(TIM2);
+   hw::Timer timer2(TIM2);
+   constexpr hw::Timer::Channel led1Channel = hw::Timer::Channel::Ch3;
+   constexpr hw::Timer::Channel led2Channel = hw::Timer::Channel::Ch4;
 #endif
    led1.configure(hw::GpioPin::Mode::Alternate, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None,
                   hw::GpioPin::Speed::VeryHigh);
@@ -73,10 +73,10 @@ int main() {
 
    configureTimeBase(timer1);
    configureTimeBase(timer2); // the same timer again on the chips with one timer: no change
-   configurePwm(timer1, led1Channel, Timer::OutputCompareMode::PWM1, ticksPerPeriod / 10); // on for the first 100 ms
-   configurePwm(timer2, led2Channel, Timer::OutputCompareMode::PWM2, ticksPerPeriod * 9 / 10); // on for the last 100 ms
-   timer1.enable();
-   timer2.enable();
+   configurePwm(timer1, led1Channel, hw::Timer::OcMode::Pwm1, ticksPerPeriod / 10);     // on for the first 100 ms
+   configurePwm(timer2, led2Channel, hw::Timer::OcMode::Pwm2, ticksPerPeriod * 9 / 10); // on for the last 100 ms
+   timer1.enableCounter();
+   timer2.enableCounter();
 
    while(true) {
    }
