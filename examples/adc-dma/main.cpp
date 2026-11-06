@@ -60,7 +60,7 @@ int main() {
    adcDmaChannel.configure(const_cast<uint32_t *>(&(ADC1->RDATAR)), const_cast<uint16_t *>(values), Dma::DataSize::Size16Bits,
                            Dma::DataSize::Size16Bits, Dma::Direction::PeripheralToMemory, true, false);
    // Memory block is 2 words large
-   adcDmaChannel.setDataCount(2);
+   adcDmaChannel.setTransferCount(2);
    // Circular conversion -> keep going
    adcDmaChannel.setCircular(true);
 
