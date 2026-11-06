@@ -240,13 +240,15 @@ IF (CMAKE_CROSSCOMPILING)
         add_subdirectory(examples/clock-time)
         # The ADC driver of ch32v00x-system exists for CH32V307 with ADC1 and ADC2.
         add_subdirectory(examples/adc-v30x)
+        # The flash example of CH32V307 uses the last two pages of the 256 KB code area.
+        add_subdirectory(examples/flash-v30x)
     ENDIF ()
     # CH32V208 has no ADC driver yet.
     IF (NOT MCU MATCHES CH32V208_D8W)
         add_subdirectory(examples/adc-dma)
     ENDIF ()
     add_subdirectory(examples/timer)
-    # The CH32V307 has no flash and I2C drivers yet.
+    # The CH32V307 has no I2C driver yet. Its flash example is flash-v30x.
     IF (NOT MCU MATCHES CH32V307_D8C)
         add_subdirectory(examples/flash)
         add_subdirectory(examples/i2c-master)
