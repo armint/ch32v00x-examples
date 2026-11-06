@@ -248,6 +248,8 @@ IF (CMAKE_CROSSCOMPILING)
         add_subdirectory(examples/dma)
         # The timer-pwm example uses TIM10, TIM3, DMA2 and the pins of the YD-CH32V307VCT6 board.
         add_subdirectory(examples/timer-pwm)
+        # The spi example uses SPI2, SPI3 (remap), DMA2 and the pins of the YD-CH32V307VCT6 board.
+        add_subdirectory(examples/spi)
     ENDIF ()
     # CH32V208 has no ADC driver yet.
     IF (NOT MCU MATCHES CH32V208_D8W)
