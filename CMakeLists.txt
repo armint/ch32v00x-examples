@@ -242,6 +242,8 @@ IF (CMAKE_CROSSCOMPILING)
         add_subdirectory(examples/adc-v30x)
         # The flash example of CH32V307 uses the last two pages of the 256 KB code area.
         add_subdirectory(examples/flash-v30x)
+        # The Rcc example checks TIM1 and TIM3 registers of the V30x family.
+        add_subdirectory(examples/rcc)
     ENDIF ()
     # CH32V208 has no ADC driver yet.
     IF (NOT MCU MATCHES CH32V208_D8W)
