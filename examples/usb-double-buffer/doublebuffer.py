@@ -103,8 +103,7 @@ def timing(link):
     ok = True
     print(f"timing: two packets {two:.1f} ms, third packet {third:.1f} ms (device delay {delay} ms)")
     if two > delay / 2:
-        print("FAIL: the second packet waited for the first one: the endpoint is not double-buffered"
-              " (check the UEP_BUF_MOD bit)")
+        print("FAIL: the second packet waited for the first one: the driver set NAK after the first packet")
         ok = False
     if third < delay / 2:
         print("FAIL: the third packet was accepted while both buffers were full")
@@ -115,22 +114,22 @@ def timing(link):
 def clear_halt_midway(link):
     link.set_delay(0)
     link.reset()
-    for size in link.sizes(50):
+    for size in link.sizes(51):
         link.send(size)
-    if not verdict("before clear_halt", link, 50, 0):
+    if not verdict("before clear_halt", link, 51, 0):
         return False
     link.dev.clear_halt(EP_OUT)
     for size in link.sizes(50):
         link.send(size)
-    return verdict("after clear_halt", link, 100, 0)
+    return verdict("after clear_halt", link, 101, 0)
 
 
 def set_interface_midway(link):
     link.set_delay(0)
     link.reset()
-    for size in link.sizes(50):
+    for size in link.sizes(51):
         link.send(size)
-    if not verdict("before set_interface", link, 50, 0):
+    if not verdict("before set_interface", link, 51, 0):
         return False
     # The reopen drops what waits and sets DATA0; the host does the same for its toggle.
     link.dev.set_interface_altsetting(interface=0, alternate_setting=0)

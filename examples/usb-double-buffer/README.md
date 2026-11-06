@@ -52,16 +52,20 @@ The script shows the speed and the packet size. It does these checks:
 3. A timing check with 100 ms delay on the device. The second packet must be
    accepted at once, while the device holds the first packet. The third packet
    must wait until the device has read the first packet.
-4. CLEAR_FEATURE(ENDPOINT_HALT) in the middle of a run.
+4. CLEAR_FEATURE(ENDPOINT_HALT) in the middle of a run (after an odd number
+   of packets, so that the toggle and the buffer are not at the start value).
 5. SET_INTERFACE in the middle of a run (the endpoint opens again).
 
 The script shows `PASS` when all checks succeed.
 
 ## If a check fails
 
-- The timing check says that the second packet waited: the endpoint is not
-  double-buffered. The bit in `UEP_BUF_MOD` is wrong. Try the other bit
-  positions in `ch32v30x.h` (`USBHS_UEP_BUF_MOD`).
+- Errors from packet 1 on in the first run (kind `sequence`): the bit in
+  `UEP_BUF_MOD` is wrong, and the endpoint has one buffer. Try the other bit
+  positions in `ch32v30x.h` (`USBHS_UEP_BUF_MOD`). Errors of the kind `size`
+  from packet 0: the buffer order is wrong.
+- The timing check says that the second packet waited: the driver set NAK
+  after the first packet.
 - Errors of the kind `pattern` or `size`: the buffers are in the wrong
   order, or the two packets share a buffer.
 - Errors of the kind `sequence` in the 5 ms run only: a packet is lost or
