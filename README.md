@@ -21,6 +21,7 @@ The project is organized into several directories:
     - `basicdebugserial`: Simple serial communication for debugging.
     - `blink`: Basic LED blinking example.
     - `clock-time`: Hardware test of the clock and time base on CH32V307. It prints the clock source (PLL or HSI fallback) and `SystemCoreClock` on USART1, then checks `getUptimeTicks()` against `delaymS()` for 10, 100 and 1000 ms. It then compares the tick count with the core-clock cycle counter (`SysTick->CNT`) in 70 intervals of 1000 ticks, which takes 70 s and crosses the wrap of the 32-bit counter (29.8 s) two times. It prints the worst error every 10 s. The serial line shows `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL. This example builds only for CH32V307_D8C.
+    - `cycle-counter`: Hardware test of `hw::CycleCounter` on CH32V307. It counts the core clock cycles of `delaymS()` for 10, 100 and 1000 ms, from the start of a tick. It prints the cycles and the measured core clock on USART1, and checks them against `SystemCoreClock` (tolerance 2000 cycles). It also checks that `start()` does not stop or reset a running counter. The counter and the 1 ms tick come from the same SysTick counter. Thus the example does not find a wrong `SystemCoreClock`: `clock-time` checks the clock source. The serial line shows `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL. This example builds only for CH32V307_D8C.
     - `connect_interrupt`: Example how to connect a method to an interrupt at runtime.
     - `debugserial`: Advanced serial communication with two ring buffers to reduce the processor load.
     - `dma`: Hardware test of the `Dma` driver on CH32V307. It copies 16 words from memory to memory on DMA1 channel 1 and on DMA2 channels 1, 8, 9 and 11, and compares them. The flags of DMA2 channels 8 to 11 are in the extend registers. It then sends four values to the auto-reload register of TIM2 (DMA1 channel 2) and of TIM6 (DMA2 channel 3), with the timer update event as the DMA request. The serial line shows each check and then `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL. This example builds only for CH32V307_D8C.
@@ -42,7 +43,7 @@ The project currently supports the following MCUs:
 - CH32V003
 - CH32V006 (Default)
 - CH32V208_D8W
-- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, adc-v30x, adc-dma, flash-v30x, rcc, dma, spi, timer, timer-pwm, usb-loopback and usb-double-buffer build. The library has the start-up, clock, GPIO (with AFIO and EXTI), SysTick, USART, SPI, ADC, DMA, timer, flash and USB device code for this chip.
+- CH32V307_D8C: blink, fastpin, basicdebugserial, debugserial, debugserial_echo, connect_interrupt, clock-time, cycle-counter, adc-v30x, adc-dma, flash-v30x, rcc, dma, spi, timer, timer-pwm, usb-loopback and usb-double-buffer build. The library has the start-up, clock, GPIO (with AFIO and EXTI), SysTick, USART, SPI, ADC, DMA, timer, flash and USB device code for this chip.
   I2C is missing.
   The examples drive the blue LED on PB4 of the YD-CH32V307VCT6 board. The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud. The clock is 144 MHz from the 8 MHz crystal.
 
