@@ -2,7 +2,7 @@
 // USART1 (PA9, 115200 baud) and the LED on PB4: slow blink for PASS, fast blink for FAIL.
 //
 // 1. Memory to memory: 16 words are copied and compared, on DMA1 channel 1, DMA2 channel 1 and
-//    DMA2 channels 9 and 11. The flags of DMA2 channels 8 to 11 are in the extend registers.
+//    DMA2 channels 8, 9 and 11. The flags of DMA2 channels 8 to 11 are in the extend registers.
 // 2. Memory to peripheral: a timer update event is the DMA request. Four values go one by one
 //    into the auto-reload register ATRLR of TIM2 (DMA1 channel 2) and of TIM6 (DMA2 channel 3).
 //    The transfer count must reach 0 and ATRLR must hold the last value.
@@ -120,6 +120,7 @@ int main() {
 
    checkMemoryToMemory("DMA1 channel 1, memory to memory", DMA1, 1);
    checkMemoryToMemory("DMA2 channel 1, memory to memory", DMA2, 1);
+   checkMemoryToMemory("DMA2 channel 8, memory to memory (extend flags, bit 0)", DMA2, 8);
    checkMemoryToMemory("DMA2 channel 9, memory to memory (extend flags)", DMA2, 9);
    checkMemoryToMemory("DMA2 channel 11, memory to memory (extend flags)", DMA2, 11);
    checkMemoryToPeripheral("TIM2 update on DMA1 channel 2, memory to peripheral", TIM2, DMA1, 2);
