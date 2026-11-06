@@ -238,6 +238,8 @@ IF (CMAKE_CROSSCOMPILING)
         add_subdirectory(examples/usb-double-buffer)
         # The clock source check reads RCC registers of the V30x family.
         add_subdirectory(examples/clock-time)
+        # hw::CycleCounter exists on CH32V20X and CH32V30X. The example uses the pins of the YD-CH32V307VCT6 board.
+        add_subdirectory(examples/cycle-counter)
         # The ADC driver of ch32v00x-system exists for CH32V307 with ADC1 and ADC2.
         add_subdirectory(examples/adc-v30x)
         # The flash example of CH32V307 uses the last two pages of the 256 KB code area.
