@@ -10,20 +10,29 @@
 #include "BasicDebugSerial.h"
 #include "Version.h"
 
-// Counts the cycles of delaymS(msec) and compares them with SystemCoreClock. One tick is 1 ms
-// (SysTick_Config below). delaymS() ends at a tick, so the measurement starts at a tick too: the
-// delay is then msec whole ticks. The tolerance covers the delay between the tick interrupt and
-// the read of the counter.
-static bool checkDelay(uint32_t msec) {
-   constexpr uint32_t toleranceCycles = 2000;
+// The tolerance covers the delay between the tick interrupt and the read of the counter.
+constexpr uint32_t toleranceCycles = 2000;
+
+// Waits for the next tick. One tick is 1 ms (SysTick_Config below). delaymS() ends at a tick, so a
+// measurement that starts at a tick too gives msec whole ticks.
+static void waitForTick() {
    const timestamp_t tick = getUptimeTicks();
    while(getUptimeTicks() == tick) {
    }
+}
+
+static uint32_t cycleError(uint32_t elapsed, uint32_t expected) {
+   return elapsed > expected ? elapsed - expected : expected - elapsed;
+}
+
+// Counts the cycles of delaymS(msec) and compares them with SystemCoreClock.
+static bool checkDelay(uint32_t msec) {
+   waitForTick();
    const uint32_t start = hw::CycleCounter::count();
    delaymS(msec);
    const uint32_t elapsed = hw::CycleCounter::count() - start;
    const uint32_t expected = msec * (SystemCoreClock / 1000);
-   const uint32_t error = elapsed > expected ? elapsed - expected : expected - elapsed;
+   const uint32_t error = cycleError(elapsed, expected);
    const uint32_t measuredHz = static_cast<uint32_t>(static_cast<uint64_t>(elapsed) * 1000u / msec);
    const bool ok = error <= toleranceCycles;
    basicDebugSerial.println("delaymS(%u): %u cycles, expected %u, measured clock %u Hz: %s", msec, elapsed, expected, measuredHz,
@@ -33,11 +42,12 @@ static bool checkDelay(uint32_t msec) {
 
 // start() on a running counter must not stop it, reset it or change its clock.
 static bool checkStartKeepsCounter() {
+   waitForTick();
    const uint32_t before = hw::CycleCounter::count();
    hw::CycleCounter::start();
    delaymS(1);
    const uint32_t elapsed = hw::CycleCounter::count() - before;
-   const bool ok = elapsed >= SystemCoreClock / 1000 && elapsed <= 3 * (SystemCoreClock / 1000);
+   const bool ok = cycleError(elapsed, SystemCoreClock / 1000) <= toleranceCycles;
    basicDebugSerial.println("start() on a running counter: %u cycles over delaymS(1): %s", elapsed, ok ? "ok" : "FAIL");
    return ok;
 }
