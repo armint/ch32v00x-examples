@@ -1,0 +1,210 @@
+# Examples
+
+## Boards and pins
+
+On CH32V002, CH32V003, CH32V006 and CH32V208, the examples drive the LED
+on PD4. The serial examples use USART1 at 115200 baud:
+
+- On CH32V002, CH32V003 and CH32V006: PD5 (TX) and PD6 (RX).
+- On CH32V208: PA9 (TX) and PA10 (RX).
+
+On CH32V307, the examples use the YD-CH32V307VCT6 board:
+
+- The LED is the blue LED on PB4.
+- The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud.
+- The clock is 144 MHz from the 8 MHz crystal.
+
+The hardware tests on CH32V307 show the result on the serial line as
+`PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL.
+
+## Common examples
+
+These examples build for all chips, except where the text tells otherwise.
+
+- `adc-dma`: Analog-to-Digital Converter (ADC) example with DMA. DMA1
+  channel 1 copies two ADC channels into memory in a loop. The program
+  prints the two values on USART1 every 500 ms. On CH32V307, the channels
+  are PB0 (channel 8, header P2-29) and Vrefint (channel 17). Expect about
+  1490 counts for Vrefint at 3.3 V. This example does not build for
+  CH32V208_D8W.
+- `basicdebugserial`: Simple serial output for debugging. The output does
+  not use interrupts.
+- `blink`: Basic LED blink example.
+- `connect_interrupt`: Shows how to connect a member function to an
+  interrupt at run time.
+- `debugserial`: Serial output with two ring buffers, to decrease the
+  processor load.
+- `debugserial_echo`: Sends each received character back on the serial
+  line and toggles the LED for each character.
+- `fastpin`: Hardware test of `hw::FastPin`: pin writes, pin reads and the
+  direction switch. See [fastpin](#fastpin).
+- `timer`: Timer example. Two timer channels drive two LEDs with PWM
+  (pulse-width modulation), without code in the main loop. One period is
+  1 s. The first LED is on for the first 100 ms. The second LED is on for
+  the last 100 ms. On CH32V307, TIM2 channel 1 drives the LED on PA15, and
+  TIM3 channel 1 drives the blue LED on PB4. CH32V002, CH32V003 and
+  CH32V006 use TIM2 channels 3 and 4 on PD4 and PD5.
+
+### fastpin
+
+The LED shows the result. The LED must light when its pin is high. One
+cycle has these steps:
+
+1. 3 short flashes.
+2. 0.5 s on.
+3. 0.5 s off. In this step, the pin is a floating input.
+4. 0.5 s on.
+5. 1 s off.
+
+The test fails in these cases:
+
+- The LED stays on for 1.5 s: the direction switch does not work.
+- The LED stays on without a pause: a self-check failed. The self-check
+  reads the pin level and the CNF/MODE field of the pin.
+- The LED stays off: the program does not run, or the pin does not go high.
+
+On CH32V208 and CH32V307, the self-check also sets PB8 to an input with
+pull-down and back to a floating input. This checks the CFGHR register
+(pins 8-15).
+
+## Examples for CH32V002, CH32V003, CH32V006 and CH32V208
+
+These examples do not build for CH32V307_D8C.
+
+- `flash`: Flash memory write example.
+- `i2c-master`: I2C master on PC1 (SDA) and PC2 (SCL) at 100 kHz. It
+  writes a counter value to address 0x00 of the I2C device 0x50. Then it
+  reads the value back and prints the result on USART1.
+- `i2c-slave`: I2C device with the address 0x50 on PC1 (SDA) and PC2
+  (SCL). It is a 256-byte memory that the interrupts operate. Connect it to
+  a second board with `i2c-master`.
+
+## Examples for CH32V307
+
+These examples build only for CH32V307_D8C.
+
+- `adc-v30x`: Hardware test of the `Adc` driver. It prints the ADC clock
+  at start-up on USART1. Then it reads Vrefint (channel 17) and PB0
+  (channel 8, header P2-29) once a second. It prints the raw values and
+  the VDDA estimate. It uses `Adc::convert()` and `Adc::configureClock()`.
+  Expect about 1490 counts for Vrefint at 3.3 V. PB0 reads about 4095 on
+  3V3 and about 0 on GND.
+- `clock-time`: Hardware test of the clock and the time base. See
+  [clock-time](#clock-time).
+- `cycle-counter`: Hardware test of `hw::CycleCounter`. See
+  [cycle-counter](#cycle-counter).
+- `dma`: Hardware test of the `Dma` driver. See [dma](#dma).
+- `flash-v30x`: Hardware test of the `Flash` driver. See
+  [flash-v30x](#flash-v30x).
+- `rcc`: Hardware test of the `Rcc` driver. See [rcc](#rcc).
+- `spi`: Hardware test of the `hw::Spi` driver. See [spi](#spi).
+- `timer-pwm`: Hardware test of the `hw::Timer` driver. See
+  [timer-pwm](#timer-pwm).
+- `usb-loopback`: Hardware test of `hw::UsbDevice` on USBHS (PB6 and PB7).
+  See [examples/usb-loopback/README.md](../examples/usb-loopback/README.md).
+- `usb-double-buffer`: Hardware test of the double-buffered bulk OUT
+  endpoint of `hw::UsbDevice`. See
+  [examples/usb-double-buffer/README.md](../examples/usb-double-buffer/README.md).
+
+### clock-time
+
+The example prints the clock source (PLL or HSI fallback) and
+`SystemCoreClock` on USART1. Then it checks `getUptimeTicks()` against
+`delaymS()` for 10, 100 and 1000 ms.
+
+Then it compares the tick count with the core clock cycle counter
+(`SysTick->CNT`) in 70 intervals of 1000 ticks. This takes 70 s. The test
+crosses the wrap of the 32-bit counter (29.8 s) two times. The example
+prints the worst error every 10 s.
+
+### cycle-counter
+
+The example counts the core clock cycles of `delaymS()` for 10, 100 and
+1000 ms, from the start of a tick. It prints the cycles and the measured
+core clock on USART1. It checks them against `SystemCoreClock`, with a
+tolerance of 2000 cycles. It also checks that `start()` does not stop or
+reset a running counter.
+
+The counter and the 1 ms tick come from the same SysTick counter. Thus the
+example does not find a wrong `SystemCoreClock`. `clock-time` checks the
+clock source.
+
+### dma
+
+The example copies 16 words from memory to memory on these channels, and
+compares them:
+
+- DMA1 channel 1.
+- DMA2 channels 1, 8, 9 and 11. The flags of DMA2 channels 8 to 11 are in
+  the extend registers.
+
+Then it sends four values to the auto-reload register of TIM2 (DMA1
+channel 2) and of TIM6 (DMA2 channel 3). The timer update event is the DMA
+request. The serial line shows each check and then the result.
+
+### flash-v30x
+
+The example uses the last two 256-byte pages of the 256 KB code area:
+
+- The log page has 128 half-word slots, as the settings page of the
+  firmware. Each start programs the next slot with `program_halfword()`.
+  The example erases the log page when it is full.
+- Each start also erases the second page and programs it with
+  `write_buffer()`.
+
+The serial line shows each check and then the result. Push RESET to check
+the values of the previous start after a reset. The first start after a
+new image shows `no log yet`. That is not a failure. An erased half-word
+reads `0xE339`, not `0xFFFF` (RM 32.5.4).
+
+### rcc
+
+The example prints the bus clocks (HCLK, PCLK1 and PCLK2) on USART1. It
+sets PPRE1 to /2 and checks that only PCLK1 changes to half its value.
+
+For TIM3 (APB1) and TIM1 (APB2), the example writes the PSC register
+before and after the clock enable. Then it resets the timer and reads PSC
+again. The serial line shows each check and then the result.
+
+### spi
+
+SPI2 is the master on PB13 (SCK), PB14 (MISO) and PB15 (MOSI). SPI3 is
+the slave, with the remap, on PC10 (SCK), PC11 (MISO) and PC12 (MOSI).
+Both use the settings of the JTAG fast path of the firmware:
+
+- SCK is high when idle.
+- The interface samples the data on the second edge.
+- LSB first, 8-bit frames.
+- Software NSS.
+
+Connect three wires on header P3:
+
+- PB13 (P3-45) to PC10 (P3-22).
+- PC11 (P3-21) to PB14 (P3-44).
+- PB15 (P3-43) to PC12 (P3-20).
+
+PC10 to PC12 are also microSD lines of the YD-CH32V307VCT6 board. Keep the
+card slot empty.
+
+The example sends 64 bytes in both directions. First it uses polling
+(`transfer()`) at PCLK1/64. Then it uses DMA at PCLK1/64, /16 and /8. The
+DMA channels are DMA1 channels 4 and 5 (SPI2) and DMA2 channels 1 and 2
+(SPI3). The serial line shows the wires, each check and then the result.
+A missing wire gives a FAIL with the first wrong byte.
+
+### timer-pwm
+
+TIM10 (advanced timer) makes PWM on PC11 (channel 4). TIM3 (general
+timer) makes PWM on PB4 (channel 1). A second channel of each timer
+samples the pin with a compare DMA request: TIM10 on DMA2 channel 8, TIM3
+on DMA1 channel 3. The pin must be high before the PWM compare value and
+low after it.
+
+The example also checks these functions:
+
+- The update DMA request of TIM10 (DMA2 channel 11).
+- The one-pulse mode.
+- The counter set and get.
+
+PC11 is also a microSD line of the YD-CH32V307VCT6 board. Do not put a
+card in the slot. The serial line shows each check and then the result.
