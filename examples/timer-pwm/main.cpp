@@ -144,7 +144,7 @@ void checkUpdateDma() {
    const Dma::Channel dma(DMA2, 11);
    dma.disable();
    dma.clearGlobalInterruptFlag();
-   dma.configure(const_cast<uint32_t *>(&TIM10->ATRLR), const_cast<uint16_t *>(reloadValues), Dma::DataSize::Size16Bits,
+   dma.configure(const_cast<uint16_t *>(&TIM10->ATRLR), const_cast<uint16_t *>(reloadValues), Dma::DataSize::Size16Bits,
                  Dma::DataSize::Size16Bits, Dma::Direction::MemoryToPeripheral, true, false);
    dma.setTransferCount(4);
    dma.enable();

@@ -92,7 +92,7 @@ void checkMemoryToPeripheral(const char *name, TIM_TypeDef *timer, DMA_TypeDef *
    const Dma::Channel channel(dma, channelNumber);
    channel.disable();
    channel.clearGlobalInterruptFlag();
-   channel.configure(const_cast<uint32_t *>(&timer->ATRLR), const_cast<uint16_t *>(timerValues), Dma::DataSize::Size16Bits,
+   channel.configure(const_cast<uint16_t *>(&timer->ATRLR), const_cast<uint16_t *>(timerValues), Dma::DataSize::Size16Bits,
                      Dma::DataSize::Size16Bits, Dma::Direction::MemoryToPeripheral, true, false);
    channel.setTransferCount(4);
    channel.enable();

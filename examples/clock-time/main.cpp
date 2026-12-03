@@ -82,7 +82,7 @@ int main() {
    basicDebugSerial.println("Clock and time example " VERSION_STRING);
 
    // The PLL runs at 144 MHz from the 8 MHz crystal. SystemInit() stays on HSI (8 MHz) when HSE or the PLL does not start.
-   bool pll = (RCC->CFGR0 & RCC_CFGR0_SWS_MASK) == RCC_CFGR0_SWS_PLL;
+   bool pll = (RCC->CFGR0 & RCC_SWS) == RCC_SWS_PLL;
    basicDebugSerial.println("Clock source: %s", pll ? "PLL (HSE x18)" : "HSI fallback");
    basicDebugSerial.println("SystemCoreClock: %u Hz", SystemCoreClock);
 
