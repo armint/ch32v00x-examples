@@ -14,8 +14,8 @@ On CH32V307, the examples use the YD-CH32V307VCT6 board:
 - The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud.
 - The clock is 144 MHz from the 8 MHz crystal.
 
-The hardware tests, except `fastpin`, show the result on the serial line
-as `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL.
+`clock-time`, `cycle-counter`, `dma`, `flash`, `rcc`, `spi` and
+`timer-pwm` show the result on the serial line as `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL.
 
 ## Common examples
 

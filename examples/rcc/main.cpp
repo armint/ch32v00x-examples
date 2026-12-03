@@ -1,6 +1,6 @@
-// Hardware test of the Rcc driver on CH32V208 and CH32V307 (YD-CH32V307VCT6 board). The result goes
-// to USART1 (PA9, 115200 baud) and the LED (PD4, on CH32V307 PB4): slow blink for PASS, fast blink
-// for FAIL.
+// Hardware test of the Rcc driver on CH32V208 and CH32V307 (on CH32V307 the YD-CH32V307VCT6
+// board). The result goes to USART1 (PA9, 115200 baud) and the LED (PD4, on CH32V307 PB4): slow
+// blink for PASS, fast blink for FAIL.
 //
 // 1. Prints the bus clocks. The start-up sets all prescalers to /1, so all clocks are SystemCoreClock.
 // 2. Sets PPRE1 to /2 and checks that only getAPBClock() halves. USART1 is on APB2, so the
