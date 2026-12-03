@@ -11,6 +11,9 @@
 // Each start first checks the values of the previous start, then the erase, the programming
 // and the read-back. Press RESET (or switch the power off and on) to run the check after a reset.
 // The first start after a new image shows "no log yet": that is not a failure.
+//
+// Above 120 MHz, each flash operation halves the USART clock (docs/flash.md of ch32v00x-system).
+// Thus the example calls basicDebugSerial.flush() before an operation: no byte is on the line then.
 #include <delaybusywait.h>
 #include <peripherals/Flash.h>
 #include <peripherals/GpioPin.h>
@@ -82,6 +85,7 @@ bool isErased(const volatile uint16_t *page) {
 }
 
 void eraseLog() {
+   basicDebugSerial.flush();
    {
       Flash::writable_section unlock;
       Flash::erase_page(const_cast<uint16_t *>(logPage));
@@ -119,6 +123,7 @@ int main() {
    const auto slot = static_cast<std::size_t>(count);
    const auto start = static_cast<uint16_t>(count + 1);
    bool programmed;
+   basicDebugSerial.flush();
    {
       Flash::writable_section unlock;
       programmed = Flash::program_halfword(const_cast<uint16_t *>(&logPage[slot]), start);
@@ -134,6 +139,7 @@ int main() {
    }
    bool written;
    bool erased;
+   basicDebugSerial.flush();
    {
       Flash::writable_section unlock;
       Flash::erase_page(const_cast<uint32_t *>(testPage));
