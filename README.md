@@ -6,7 +6,7 @@ microcontrollers. The examples use three libraries:
 - [ch32v00x-system](https://github.com/armint/ch32v00x-system): the
   hardware layer with the start-up code and the peripheral drivers.
 - [libArT](https://github.com/armint/libart): a utility library with
-  streams, logging, Modbus and settings.
+  streams, logging, Modbus, settings, JSON and CRC.
 - [ch32v00x-art](https://github.com/armint/ch32v00x-art): the libArT
   interfaces, for example `SerialWritable`, on the ch32v00x-system drivers.
 
@@ -71,5 +71,6 @@ ch32v00x-examples uses the MIT license. See [LICENSE](LICENSE).
 `cmake/ClangFormat.cmake` comes from Tomas Zeman and uses the Boost
 Software License 1.0. Its file header has the copyright and the terms.
 The submodules in `dependencies/` contain third-party code, including WCH
-device headers. The MIT license does not cover this code. See the
-`THIRD_PARTY.md` file of each dependency.
+device headers. The MIT license does not cover this code. See
+[THIRD_PARTY.md of ch32v00x-system](https://github.com/armint/ch32v00x-system/blob/main/THIRD_PARTY.md)
+and [THIRD_PARTY.md of libArT](https://github.com/armint/libart/blob/main/THIRD_PARTY.md).
