@@ -52,3 +52,6 @@ cmake-build*
 !.vscode/extensions.json
 !.vscode/cmake-kits.json
 !.vscode/cmake-variants.json
+
+# IDE project files
+.idea/
