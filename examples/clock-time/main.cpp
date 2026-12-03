@@ -1,6 +1,7 @@
-// Hardware test of the clock and the time base on CH32V307: the clock source,
+// Hardware test of the clock and the time base on CH32V208 and CH32V307: the clock source,
 // SystemCoreClock, getUptimeTicks() against delaymS(), and the tick count against the
-// core-clock cycle counter (SysTick->CNT) over 70 s.
+// core-clock cycle counter (SysTick->CNT) until the counter wrapped two times
+// (70 s at 144 MHz, 190 s at 48 MHz).
 #include <delaybusywait.h>
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>
@@ -29,10 +30,12 @@ static uint32_t cycles() {
 // that the previous interval ended with. Its cycle count must be the tick difference times the core
 // clock per tick: a tick that the compare value lost or counted twice changes the interval by one
 // tick (144000 cycles at 144 MHz), and a compare value that is moved wrong shows at the carry of the
-// low word. 70 s cross the wrap of the 32-bit cycle counter (2^32 cycles, 29.8 s at 144 MHz) two
-// times. The tolerance covers the delay between the tick interrupt and the read of the counter.
+// low word. The test crosses the wrap of the 32-bit cycle counter (2^32 cycles, 29.8 s at 144 MHz,
+// 89.5 s at 48 MHz) two times. The tolerance covers the delay between the tick interrupt and the read
+// of the counter.
 static bool checkCycleCounter() {
-   constexpr unsigned intervals = 70;
+   // Two wraps plus 10 s: 69 intervals at 144 MHz, 188 at 48 MHz.
+   const auto intervals = static_cast<unsigned>(2ull * 4294967296ull / SystemCoreClock) + 10;
    constexpr uint32_t toleranceCycles = 2000;
    const uint32_t cyclesPerTick = SystemCoreClock / 1000;
    unsigned failed = 0;
@@ -81,12 +84,22 @@ int main() {
    basicDebugSerial.initialize();
    basicDebugSerial.println("Clock and time example " VERSION_STRING);
 
+#if defined(CH32V30x_D8C)
    // The PLL runs at 144 MHz from the 8 MHz crystal. SystemInit() stays on HSI (8 MHz) when HSE or the PLL does not start.
+   constexpr const char *pllSource = "PLL (HSE x18)";
+#else
+   // SystemInit() sets the PLL to 48 MHz from HSI (SetSysClockTo_48MHz_HSI).
+   constexpr const char *pllSource = "PLL (HSI x6)";
+#endif
    bool pll = (RCC->CFGR0 & RCC_SWS) == RCC_SWS_PLL;
-   basicDebugSerial.println("Clock source: %s", pll ? "PLL (HSE x18)" : "HSI fallback");
+   basicDebugSerial.println("Clock source: %s", pll ? pllSource : "HSI fallback");
    basicDebugSerial.println("SystemCoreClock: %u Hz", SystemCoreClock);
 
+#if defined(CH32V30x_D8C)
    hw::GpioPin led(GPIOB, 4); // blue LED of the YD-CH32V307VCT6 board
+#else
+   hw::GpioPin led(GPIOD, 4);
+#endif
    led.configure(hw::GpioPin::Mode::Output, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None, hw::GpioPin::Speed::VeryHigh);
 
    bool ok = pll && checkDelay(10) && checkDelay(100) && checkDelay(1000);
@@ -108,6 +121,11 @@ void os_startup_initialize_hardware() {
    // SystemInit ran before .data was copied, so read the clock back.
    SystemCoreClockUpdate();
    SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
+#if defined(CH32V30x_D8C)
    // USART1 on PA9/PA10, LED on PB4
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPBEN | RCC_AFIOEN | RCC_USART1EN);
+#else
+   // USART1 on PA9/PA10, LED on PD4
+   RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPDEN | RCC_AFIOEN | RCC_USART1EN);
+#endif
 }

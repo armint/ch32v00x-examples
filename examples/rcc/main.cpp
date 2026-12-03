@@ -1,5 +1,6 @@
-// Hardware test of the Rcc driver on CH32V307 (YD-CH32V307VCT6 board). The result goes to
-// USART1 (PA9, 115200 baud) and the LED on PB4: slow blink for PASS, fast blink for FAIL.
+// Hardware test of the Rcc driver on CH32V208 and CH32V307 (YD-CH32V307VCT6 board). The result goes
+// to USART1 (PA9, 115200 baud) and the LED (PD4, on CH32V307 PB4): slow blink for PASS, fast blink
+// for FAIL.
 //
 // 1. Prints the bus clocks. The start-up sets all prescalers to /1, so all clocks are SystemCoreClock.
 // 2. Sets PPRE1 to /2 and checks that only getAPBClock() halves. USART1 is on APB2, so the
@@ -71,7 +72,11 @@ int main() {
    basicDebugSerial.initialize();
    basicDebugSerial.println("Rcc example " VERSION_STRING);
 
+#if defined(CH32V30x_D8C)
    hw::GpioPin led(GPIOB, 4); // blue LED of the YD-CH32V307VCT6 board
+#else
+   hw::GpioPin led(GPIOD, 4);
+#endif
    led.configure(hw::GpioPin::Mode::Output, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None, hw::GpioPin::Speed::VeryHigh);
 
    checkBusClocks();
@@ -94,9 +99,17 @@ void os_startup_initialize_hardware() {
    // SystemInit ran before .data was copied, so read the clock back.
    SystemCoreClockUpdate();
    SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
-   // USART1 on PA9/PA10, LED on PB4
+#if !defined(CH32V30x_D8C)
+   // SystemInit() of CH32V20x sets PPRE1 to /2. Step 1 expects all prescalers at /1.
+   RCC->CFGR0 &= ~RCC_PPRE1;
+#endif
+   // USART1 on PA9/PA10, LED on PB4 (CH32V307) or PD4
    Rcc::enableGPIOAClock();
+#if defined(CH32V30x_D8C)
    Rcc::enableGPIOBClock();
+#else
+   RCC->APB2PCENR |= RCC_IOPDEN;
+#endif
    Rcc::enableAFIOClock();
    Rcc::enableUSART1Clock();
 }

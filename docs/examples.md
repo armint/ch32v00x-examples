@@ -14,8 +14,8 @@ On CH32V307, the examples use the YD-CH32V307VCT6 board:
 - The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud.
 - The clock is 144 MHz from the 8 MHz crystal.
 
-The hardware tests on CH32V307 and the `flash` example show the result on the serial line as
-`PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL.
+The hardware tests, except `fastpin`, show the result on the serial line
+as `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL.
 
 ## Common examples
 
@@ -36,6 +36,7 @@ These examples build for all chips, except where the text tells otherwise.
   processor load.
 - `debugserial_echo`: Sends each received character back on the serial
   line and toggles the LED for each character.
+- `dma`: Hardware test of the `Dma` driver. See [dma](#dma).
 - `fastpin`: Hardware test of `hw::FastPin`: pin writes, pin reads and the
   direction switch. See [fastpin](#fastpin).
 - `flash`: Hardware test of the `Flash` driver. See [flash](#flash).
@@ -96,6 +97,19 @@ The serial line shows each check and then the result. Push RESET to check
 the values of the previous start after a reset. The first start after a
 new image shows `no log yet`. That is not a failure.
 
+### dma
+
+The example copies 16 words from memory to memory on these channels, and
+compares them:
+
+- DMA1 channel 1.
+- Only on CH32V307: DMA2 channels 1, 8, 9 and 11. The flags of DMA2
+  channels 8 to 11 are in the extend registers.
+
+Then it sends four values to the auto-reload register of TIM2 (DMA1
+channel 2). On CH32V307, it also sends them to TIM6 (DMA2 channel 3). The timer update event is the DMA
+request. The serial line shows each check and then the result.
+
 ## Examples for CH32V002, CH32V003, CH32V006 and CH32V208
 
 These examples do not build for CH32V307_D8C.
@@ -107,32 +121,16 @@ These examples do not build for CH32V307_D8C.
   (SCL). It is a 256-byte memory that the interrupts operate. Connect it to
   a second board with `i2c-master`.
 
-## Examples for CH32V307
+## Examples for CH32V208 and CH32V307
 
-These examples build only for CH32V307_D8C.
+These examples build only for CH32V208_D8W and CH32V307_D8C. They use the
+free-running 64-bit SysTick counter, the APB1 prescaler, TIM1 and TIM3.
 
-- `adc-v30x`: Hardware test of the `Adc` driver. It prints the ADC clock
-  at start-up on USART1. Then it reads Vrefint (channel 17) and PB0
-  (channel 8, header P2-29) once a second. It prints the raw values and
-  the VDDA estimate. It uses `Adc::convert()` and `Adc::configureClock()`.
-  Expect about 1490 counts for Vrefint at 3.3 V. PB0 reads about 4095 on
-  3V3 and about 0 on GND.
 - `clock-time`: Hardware test of the clock and the time base. See
   [clock-time](#clock-time).
 - `cycle-counter`: Hardware test of `hw::CycleCounter`. See
   [cycle-counter](#cycle-counter).
-- `dma`: Hardware test of the `Dma` driver. See [dma](#dma).
-- `gpio-v30x`: Hardware test of `hw::Afio`, `Exti` and `GpioInterrupt`.
-  See [gpio-v30x](#gpio-v30x).
 - `rcc`: Hardware test of the `Rcc` driver. See [rcc](#rcc).
-- `spi`: Hardware test of the `hw::Spi` driver. See [spi](#spi).
-- `timer-pwm`: Hardware test of the `hw::Timer` driver. See
-  [timer-pwm](#timer-pwm).
-- `usb-loopback`: Hardware test of `hw::UsbDevice` on USBHS (PB6 and PB7).
-  See [examples/usb-loopback/README.md](../examples/usb-loopback/README.md).
-- `usb-double-buffer`: Hardware test of the double-buffered bulk OUT
-  endpoint of `hw::UsbDevice`. See
-  [examples/usb-double-buffer/README.md](../examples/usb-double-buffer/README.md).
 
 ### clock-time
 
@@ -140,10 +138,15 @@ The example prints the clock source (PLL or HSI fallback) and
 `SystemCoreClock` on USART1. Then it checks `getUptimeTicks()` against
 `delaymS()` for 10, 100 and 1000 ms.
 
+On CH32V307, the PLL makes 144 MHz from the 8 MHz crystal. On CH32V208, the
+PLL makes 48 MHz from HSI. The check fails when the clock source is not the
+PLL.
+
 Then it compares the tick count with the core clock cycle counter
-(`SysTick->CNT`) in 70 intervals of 1000 ticks. This takes 70 s. The test
-crosses the wrap of the 32-bit counter (29.8 s) two times. The example
-prints the worst error every 10 s.
+(`SysTick->CNT`) in intervals of 1000 ticks. The test crosses the wrap of
+the 32-bit counter two times. At 144 MHz, one wrap takes 29.8 s and the
+test takes 70 s. At 48 MHz, one wrap takes 89.5 s and the test takes
+about 190 s. The example prints the worst error every 10 s.
 
 ### cycle-counter
 
@@ -157,18 +160,37 @@ The counter and the 1 ms tick come from the same SysTick counter. Thus the
 example does not find a wrong `SystemCoreClock`. `clock-time` checks the
 clock source.
 
-### dma
+### rcc
 
-The example copies 16 words from memory to memory on these channels, and
-compares them:
+The example prints the bus clocks (HCLK, PCLK1 and PCLK2) on USART1. It
+sets PPRE1 to /2 and checks that only PCLK1 changes to half its value. On
+CH32V208, `SystemInit()` sets PPRE1 to /2. Thus the example sets it to /1
+at start-up.
 
-- DMA1 channel 1.
-- DMA2 channels 1, 8, 9 and 11. The flags of DMA2 channels 8 to 11 are in
-  the extend registers.
+For TIM3 (APB1) and TIM1 (APB2), the example writes the PSC register
+before and after the clock enable. Then it resets the timer and reads PSC
+again. The serial line shows each check and then the result.
 
-Then it sends four values to the auto-reload register of TIM2 (DMA1
-channel 2) and of TIM6 (DMA2 channel 3). The timer update event is the DMA
-request. The serial line shows each check and then the result.
+## Examples for CH32V307
+
+These examples build only for CH32V307_D8C.
+
+- `adc-v30x`: Hardware test of the `Adc` driver. It prints the ADC clock
+  at start-up on USART1. Then it reads Vrefint (channel 17) and PB0
+  (channel 8, header P2-29) once a second. It prints the raw values and
+  the VDDA estimate. It uses `Adc::convert()` and `Adc::configureClock()`.
+  Expect about 1490 counts for Vrefint at 3.3 V. PB0 reads about 4095 on
+  3V3 and about 0 on GND.
+- `gpio-v30x`: Hardware test of `hw::Afio`, `Exti` and `GpioInterrupt`.
+  See [gpio-v30x](#gpio-v30x).
+- `spi`: Hardware test of the `hw::Spi` driver. See [spi](#spi).
+- `timer-pwm`: Hardware test of the `hw::Timer` driver. See
+  [timer-pwm](#timer-pwm).
+- `usb-loopback`: Hardware test of `hw::UsbDevice` on USBHS (PB6 and PB7).
+  See [examples/usb-loopback/README.md](../examples/usb-loopback/README.md).
+- `usb-double-buffer`: Hardware test of the double-buffered bulk OUT
+  endpoint of `hw::UsbDevice`. See
+  [examples/usb-double-buffer/README.md](../examples/usb-double-buffer/README.md).
 
 ### gpio-v30x
 
@@ -180,15 +202,6 @@ interrupt path with software interrupts. The result shows on the two LEDs:
 
 After PASS, LED2 (PB4) follows the USR key (PB3). LED1 (PA15) toggles at
 each key press.
-
-### rcc
-
-The example prints the bus clocks (HCLK, PCLK1 and PCLK2) on USART1. It
-sets PPRE1 to /2 and checks that only PCLK1 changes to half its value.
-
-For TIM3 (APB1) and TIM1 (APB2), the example writes the PSC register
-before and after the clock enable. Then it resets the timer and reads PSC
-again. The serial line shows each check and then the result.
 
 ### spi
 
