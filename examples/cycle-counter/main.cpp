@@ -1,6 +1,6 @@
-// Hardware test of hw::CycleCounter on CH32V307: it counts the core clock cycles of delaymS() and
-// prints the measured core clock and PASS or FAIL. On CH32V307 the counter is SysTick->CNT, the
-// low word of the free-running SysTick counter (peripherals/CycleCounter.h).
+// Hardware test of hw::CycleCounter on CH32V208 and CH32V307: it counts the core clock cycles of
+// delaymS() and prints the measured core clock and PASS or FAIL. The counter is SysTick->CNT, the
+// low word of the free-running 64-bit SysTick counter (peripherals/CycleCounter.h).
 #include <delaybusywait.h>
 #include <peripherals/CycleCounter.h>
 #include <peripherals/GpioPin.h>
@@ -57,7 +57,11 @@ int main() {
    basicDebugSerial.println("Cycle counter example " VERSION_STRING);
    basicDebugSerial.println("SystemCoreClock: %u Hz", SystemCoreClock);
 
+#if defined(CH32V30x_D8C)
    hw::GpioPin led(GPIOB, 4); // blue LED of the YD-CH32V307VCT6 board
+#else
+   hw::GpioPin led(GPIOD, 4);
+#endif
    led.configure(hw::GpioPin::Mode::Output, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None, hw::GpioPin::Speed::VeryHigh);
 
    hw::CycleCounter::start();
@@ -82,6 +86,11 @@ void os_startup_initialize_hardware() {
    // SystemInit ran before .data was copied, so read the clock back.
    SystemCoreClockUpdate();
    SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
+#if defined(CH32V30x_D8C)
    // USART1 on PA9/PA10, LED on PB4
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPBEN | RCC_AFIOEN | RCC_USART1EN);
+#else
+   // USART1 on PA9/PA10, LED on PD4
+   RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPDEN | RCC_AFIOEN | RCC_USART1EN);
+#endif
 }
