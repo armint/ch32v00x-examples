@@ -14,7 +14,7 @@ On CH32V307, the examples use the YD-CH32V307VCT6 board:
 - The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud.
 - The clock is 144 MHz from the 8 MHz crystal.
 
-The hardware tests on CH32V307 show the result on the serial line as
+The hardware tests on CH32V307 and the `flash` example show the result on the serial line as
 `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL.
 
 ## Common examples
@@ -38,6 +38,7 @@ These examples build for all chips, except where the text tells otherwise.
   line and toggles the LED for each character.
 - `fastpin`: Hardware test of `hw::FastPin`: pin writes, pin reads and the
   direction switch. See [fastpin](#fastpin).
+- `flash`: Hardware test of the `Flash` driver. See [flash](#flash).
 - `timer`: Timer example. Two timer channels drive two LEDs with PWM
   (pulse-width modulation), without code in the main loop. One period is
   1 s. The first LED is on for the first 100 ms. The second LED is on for
@@ -67,11 +68,38 @@ On CH32V208 and CH32V307, the self-check also sets PB8 to an input with
 pull-down and back to a floating input. This checks the CFGHR register
 (pins 8-15).
 
+### flash
+
+The example uses the last two flash pages of the code area. The image must
+stay below them.
+
+| Chip | Page size | Pages | Erased half-word |
+|---|---|---|---|
+| CH32V002, CH32V003, CH32V006 | 64 bytes | 0x08003F80 and 0x08003FC0 (end of 16 KB) | `0xFFFF` |
+| CH32V208 | 256 bytes | 0x0801FE00 and 0x0801FF00 (end of 128 KB) | `0xE339` |
+| CH32V307 | 256 bytes | 0x0803FE00 and 0x0803FF00 (end of 256 KB) | `0xE339` |
+
+- The log page has one half-word slot for each start, as the settings page
+  of the firmware. Each start programs the next slot with
+  `program_halfword()`. The example erases the log page when it is full.
+- Each start also erases the second page and programs it with
+  `write_buffer()`. The data contains the number of the start.
+
+CH32V002 and CH32V006 have no standard (half-word) programming. On these
+chips, the example does not use the log page. It reads the number of the
+previous start from the second page.
+
+On CH32V307, the example also checks that the driver sets the HCLK
+prescaler back after each operation.
+
+The serial line shows each check and then the result. Push RESET to check
+the values of the previous start after a reset. The first start after a
+new image shows `no log yet`. That is not a failure.
+
 ## Examples for CH32V002, CH32V003, CH32V006 and CH32V208
 
 These examples do not build for CH32V307_D8C.
 
-- `flash`: Flash memory write example.
 - `i2c-master`: I2C master on PC1 (SDA) and PC2 (SCL) at 100 kHz. It
   writes a counter value to address 0x00 of the I2C device 0x50. Then it
   reads the value back and prints the result on USART1.
@@ -94,8 +122,6 @@ These examples build only for CH32V307_D8C.
 - `cycle-counter`: Hardware test of `hw::CycleCounter`. See
   [cycle-counter](#cycle-counter).
 - `dma`: Hardware test of the `Dma` driver. See [dma](#dma).
-- `flash-v30x`: Hardware test of the `Flash` driver. See
-  [flash-v30x](#flash-v30x).
 - `gpio-v30x`: Hardware test of `hw::Afio`, `Exti` and `GpioInterrupt`.
   See [gpio-v30x](#gpio-v30x).
 - `rcc`: Hardware test of the `Rcc` driver. See [rcc](#rcc).
@@ -143,21 +169,6 @@ compares them:
 Then it sends four values to the auto-reload register of TIM2 (DMA1
 channel 2) and of TIM6 (DMA2 channel 3). The timer update event is the DMA
 request. The serial line shows each check and then the result.
-
-### flash-v30x
-
-The example uses the last two 256-byte pages of the 256 KB code area:
-
-- The log page has 128 half-word slots, as the settings page of the
-  firmware. Each start programs the next slot with `program_halfword()`.
-  The example erases the log page when it is full.
-- Each start also erases the second page and programs it with
-  `write_buffer()`.
-
-The serial line shows each check and then the result. Push RESET to check
-the values of the previous start after a reset. The first start after a
-new image shows `no log yet`. That is not a failure. An erased half-word
-reads `0xE339`, not `0xFFFF` (RM 32.5.4).
 
 ### gpio-v30x
 

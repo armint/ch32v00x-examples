@@ -242,8 +242,6 @@ IF (CMAKE_CROSSCOMPILING)
         add_subdirectory(examples/cycle-counter)
         # The ADC driver of ch32v00x-system exists for CH32V307 with ADC1 and ADC2.
         add_subdirectory(examples/adc-v30x)
-        # The flash example of CH32V307 uses the last two pages of the 256 KB code area.
-        add_subdirectory(examples/flash-v30x)
         # The Rcc example checks TIM1 and TIM3 registers of the V30x family.
         add_subdirectory(examples/rcc)
         # The Dma example uses DMA2 and the timers TIM2 and TIM6 of the V30x family.
@@ -260,9 +258,9 @@ IF (CMAKE_CROSSCOMPILING)
         add_subdirectory(examples/adc-dma)
     ENDIF ()
     add_subdirectory(examples/timer)
-    # The CH32V307 has no I2C driver yet. Its flash example is flash-v30x.
+    add_subdirectory(examples/flash)
+    # The CH32V307 has no I2C driver yet.
     IF (NOT MCU MATCHES CH32V307_D8C)
-        add_subdirectory(examples/flash)
         add_subdirectory(examples/i2c-master)
         add_subdirectory(examples/i2c-slave)
     ENDIF ()
