@@ -7,7 +7,7 @@
 //   not hold a log, the example erases it first. CH32V002 and CH32V006 have no standard
 //   (half-word) programming: there, the example does not use the log page and reads the number
 //   of the previous start from the test page.
-// - The page test page is erased each start and programmed with write_buffer(). The pattern
+// - The test page is erased each start and programmed with write_buffer(). The pattern
 //   holds the number of the start.
 //
 // Each start first checks the values of the previous start, then the erase, the programming
