@@ -35,7 +35,7 @@ void checkBusClocks() {
 
    // Rcc has no prescaler setter yet: write PPRE1 (CFGR0 bits 10:8) directly. 100 is /2.
    const uint32_t saved = RCC->CFGR0;
-   RCC->CFGR0 = (saved & ~RCC_CFGR0_PPRE1_MASK) | (4ul << 8);
+   RCC->CFGR0 = (saved & ~RCC_PPRE1) | (4ul << 8);
    basicDebugSerial.println("PPRE1 = /2:");
    printBusClocks();
    result("PCLK1 is HCLK / 2", Rcc::getAPBClock() == Rcc::getAHBClock() / 2);

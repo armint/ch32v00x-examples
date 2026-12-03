@@ -151,7 +151,7 @@ int main() {
    result("write_buffer", written && testPageHolds(start));
 
    // 5. The driver halves HCLK during an operation and must set it back.
-   result("HCLK prescaler back to SYSCLK / 1", (RCC->CFGR0 & RCC_CFGR0_HPRE_MASK) == 0);
+   result("HCLK prescaler back to SYSCLK / 1", (RCC->CFGR0 & RCC_HPRE) == 0);
 
    basicDebugSerial.println(ok ? "PASS" : "FAIL");
    basicDebugSerial.println("Press RESET to check the values after a reset (start %u).", start);

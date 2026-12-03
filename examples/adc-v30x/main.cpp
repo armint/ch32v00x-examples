@@ -75,7 +75,7 @@ void os_startup_initialize_hardware() {
    SystemCoreClockUpdate();
    SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
    // APB2 divided by 2: PCLK2 is 72 MHz. Do it before the USART starts.
-   RCC->CFGR0 = (RCC->CFGR0 & ~RCC_CFGR0_PPRE2_MASK) | ppre2Div2;
+   RCC->CFGR0 = (RCC->CFGR0 & ~RCC_PPRE2) | ppre2Div2;
    // USART1 on PA9/PA10, PB0 as analog input
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPBEN | RCC_AFIOEN | RCC_USART1EN);
 }

@@ -73,26 +73,26 @@ bool checkAfio() {
    const uint32_t pcfr1 = AFIO->PCFR1;
    const uint32_t pcfr2 = AFIO->PCFR2;
    bool ok = true;
-   ok &= remapRoundTrip(hw::Afio::remapSpi1, AFIO_PCFR1_SPI1_RM);
-   ok &= remapRoundTrip(hw::Afio::remapSpi3, AFIO_PCFR1_SPI3_RM);
-   ok &= remapRoundTrip(hw::Afio::remapI2c1, AFIO_PCFR1_I2C1_RM);
-   ok &= remapRoundTrip(hw::Afio::remapUsart1, AFIO_PCFR1_USART1_RM);
-   ok &= remapRoundTrip(hw::Afio::remapUsart2, AFIO_PCFR1_USART2_RM);
+   ok &= remapRoundTrip(hw::Afio::remapSpi1, AFIO_PCFR1_SPI1_REMAP);
+   ok &= remapRoundTrip(hw::Afio::remapSpi3, AFIO_PCFR1_SPI3_REMAP);
+   ok &= remapRoundTrip(hw::Afio::remapI2c1, AFIO_PCFR1_I2C1_REMAP);
+   ok &= remapRoundTrip(hw::Afio::remapUsart1, AFIO_PCFR1_USART1_REMAP);
+   ok &= remapRoundTrip(hw::Afio::remapUsart2, AFIO_PCFR1_USART2_REMAP);
 
-   const uint32_t usart3Base = pcfr1 & ~AFIO_PCFR1_USART3_RM_MASK;
+   const uint32_t usart3Base = pcfr1 & ~AFIO_PCFR1_USART3_REMAP;
    hw::Afio::remapUsart3(hw::Afio::Usart3Remap::Full);
-   ok &= AFIO->PCFR1 == (usart3Base | AFIO_PCFR1_USART3_RM_MASK);
+   ok &= AFIO->PCFR1 == (usart3Base | AFIO_PCFR1_USART3_REMAP);
    hw::Afio::remapUsart3(hw::Afio::Usart3Remap::Partial);
    ok &= AFIO->PCFR1 == (usart3Base | (1ul << 4));
    hw::Afio::remapUsart3(hw::Afio::Usart3Remap::None);
    ok &= AFIO->PCFR1 == usart3Base;
 
    hw::Afio::setSwjConfig(hw::Afio::SwjConfig::SwdOnly);
-   ok &= (AFIO->PCFR1 & AFIO_PCFR1_SW_CFG_MASK) == 0;
+   ok &= (AFIO->PCFR1 & AFIO_PCFR1_SWJ_CFG) == 0;
 
    // Put the remap bits of the start value back, then compare.
-   hw::Afio::setRemap(~AFIO_PCFR1_SW_CFG_MASK, pcfr1);
-   return ok && AFIO->PCFR1 == (pcfr1 & ~AFIO_PCFR1_SW_CFG_MASK) && AFIO->PCFR2 == pcfr2;
+   hw::Afio::setRemap(~AFIO_PCFR1_SWJ_CFG, pcfr1);
+   return ok && AFIO->PCFR1 == (pcfr1 & ~AFIO_PCFR1_SWJ_CFG) && AFIO->PCFR2 == pcfr2;
 }
 
 // Line 12 is unused: it is free for the register checks.
