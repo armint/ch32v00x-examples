@@ -96,6 +96,8 @@ These examples build only for CH32V307_D8C.
 - `dma`: Hardware test of the `Dma` driver. See [dma](#dma).
 - `flash-v30x`: Hardware test of the `Flash` driver. See
   [flash-v30x](#flash-v30x).
+- `gpio-v30x`: Hardware test of `hw::Afio`, `Exti` and `GpioInterrupt`.
+  See [gpio-v30x](#gpio-v30x).
 - `rcc`: Hardware test of the `Rcc` driver. See [rcc](#rcc).
 - `spi`: Hardware test of the `hw::Spi` driver. See [spi](#spi).
 - `timer-pwm`: Hardware test of the `hw::Timer` driver. See
@@ -156,6 +158,17 @@ The serial line shows each check and then the result. Push RESET to check
 the values of the previous start after a reset. The first start after a
 new image shows `no log yet`. That is not a failure. An erased half-word
 reads `0xE339`, not `0xFFFF` (RM 32.5.4).
+
+### gpio-v30x
+
+A self-check tests the AFIO and EXTI registers. It also tests the
+interrupt path with software interrupts. The result shows on the two LEDs:
+
+- FAIL: LED1 and LED2 blink in turn.
+- PASS: LED1 and LED2 light together for 0.5 s.
+
+After PASS, LED2 (PB4) follows the USR key (PB3). LED1 (PA15) toggles at
+each key press.
 
 ### rcc
 
