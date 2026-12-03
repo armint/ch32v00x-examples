@@ -70,4 +70,6 @@ For the build options, the output files and the flash procedure, see
 ch32v00x-examples uses the MIT license. See [LICENSE](LICENSE).
 `cmake/ClangFormat.cmake` comes from Tomas Zeman and uses the Boost
 Software License 1.0. Its file header has the copyright and the terms.
-The submodules in `dependencies/` have their own licenses.
+The submodules in `dependencies/` contain third-party code, including WCH
+device headers. The MIT license does not cover this code. See the
+`THIRD_PARTY.md` file of each dependency.
