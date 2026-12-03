@@ -66,9 +66,8 @@ Not all examples build for all chips:
 
 - `adc-dma` does not build for CH32V208_D8W, because ch32v00x-system has no
   ADC driver for that chip.
-- `flash`, `i2c-master` and `i2c-slave` do not build for CH32V307_D8C.
-  ch32v00x-system has no I2C driver for that chip. The flash example of
-  CH32V307 is `flash-v30x`.
+- `i2c-master` and `i2c-slave` do not build for CH32V307_D8C, because
+  ch32v00x-system has no I2C driver for that chip.
 - The CH32V307 examples build only for CH32V307_D8C. [Examples](examples.md)
   lists them.
 

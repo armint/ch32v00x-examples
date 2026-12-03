@@ -18,10 +18,10 @@ on the serial line and on the LED.
 
 | `MCU` | Chip | Examples |
 |---|---|---|
-| `CH32V002` | CH32V002 | The common examples, `flash`, `i2c-master` and `i2c-slave` |
-| `CH32V003` | CH32V003 | The common examples, `flash`, `i2c-master` and `i2c-slave` |
-| `CH32V006` | CH32V006 (default) | The common examples, `flash`, `i2c-master` and `i2c-slave` |
-| `CH32V208_D8W` | CH32V208 | The common examples without `adc-dma`, and `flash`, `i2c-master` and `i2c-slave` |
+| `CH32V002` | CH32V002 | The common examples, `i2c-master` and `i2c-slave` |
+| `CH32V003` | CH32V003 | The common examples, `i2c-master` and `i2c-slave` |
+| `CH32V006` | CH32V006 (default) | The common examples, `i2c-master` and `i2c-slave` |
+| `CH32V208_D8W` | CH32V208 | The common examples without `adc-dma`, and `i2c-master` and `i2c-slave` |
 | `CH32V307_D8C` | CH32V307 | The common examples and the CH32V307 examples. No I2C examples. |
 
 The list of the examples is in [Examples](docs/examples.md).
