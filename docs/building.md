@@ -41,6 +41,11 @@ cmake -DMCU=CH32V003 -DCMAKE_TOOLCHAIN_FILE=dependencies/ch32v00x-system/cmake/g
 cmake --build build-v003
 ```
 
+If the toolchain is not in `/usr`, add `-DGCC_TOOLCHAIN_PREFIX=<prefix>` to
+the configure command. `<prefix>` is the directory that holds the `bin`
+directory of the toolchain, for example
+`-DGCC_TOOLCHAIN_PREFIX=/opt/xpack-riscv-none-elf-gcc-15.2.0-1`.
+
 To build one example only, give its target, for example
 `cmake --build build-v003 --target blink.elf`.
 
