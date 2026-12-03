@@ -27,10 +27,6 @@ If you cloned the repository without the submodules, run this command:
 git submodule update --init --recursive
 ```
 
-Old clones use GitLab URLs for the submodules. In such a clone, run
-`git submodule sync --recursive` before the update. Otherwise the update
-fails.
-
 ## Configure and build
 
 Run these commands from the repository root. One build directory holds the
