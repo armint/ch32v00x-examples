@@ -21,6 +21,17 @@ constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::Cycles239_5;
 constexpr Adc::ClockDivider adcClockDivider = Adc::ClockDivider::div8;
 // APB2 prescaler value "divide by 2" in RCC_CFGR0.PPRE2
 constexpr uint32_t ppre2Div2 = 4ul << 11;
+#elif defined(CH32V20x_D8W)
+// CH32V208: PB0 (channel 8) and the internal reference Vrefint (channel 17).
+// Expect about 1490 counts for Vrefint at VDDA = 3.3 V.
+GPIO_TypeDef *const adcPort = GPIOB;
+constexpr uint8_t adcPin = 0;
+constexpr Adc::Channel pinChannel = Adc::Channel::PB0;
+constexpr Adc::Channel vrefChannel = Adc::Channel::Vrefint;
+// Vrefint needs at least 17.1 us
+constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::Cycles239_5;
+// PCLK2 is 48 MHz, div 4 -> 12 MHz. The limit is 14 MHz.
+constexpr Adc::ClockDivider adcClockDivider = Adc::ClockDivider::div4;
 #else
 GPIO_TypeDef *const adcPort = GPIOD;
 constexpr uint8_t adcPin = 4;
@@ -91,7 +102,7 @@ int main() {
    adc.enable();
    // Calibrate the ADC
    adc.calibrate();
-#if defined(CH32V30x_D8C)
+#if defined(CH32V30x_D8C) || defined(CH32V20x_D8W)
    // After the calibration: TSVREFE keeps the input buffer on and spoils the calibration
    adc.enableInternalChannels();
    delaymS(1); // start-up time of Vrefint
@@ -130,6 +141,9 @@ void os_startup_initialize_hardware() {
    SysTick_Config(SystemCoreClock / 1000); /* 1ms config */
    // Enable peripheral clocks
    RCC->APB2PCENR |= (RCC_IOPAEN | RCC_IOPCEN | RCC_IOPDEN | RCC_ADC1EN | RCC_AFIOEN | RCC_USART1EN);
+#if defined(CH32V20x_D8W)
+   RCC->APB2PCENR |= RCC_IOPBEN; // PB0 is the ADC input
+#endif
    RCC->AHBPCENR |= RCC_DMA1EN;
 #endif
 }
