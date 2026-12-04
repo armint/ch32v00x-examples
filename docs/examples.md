@@ -268,9 +268,6 @@ channels 1 and 2 (SPI3). On CH32V208, they are DMA1 channels 4 and 5
 each check and then the result. A missing wire gives a FAIL with the first
 wrong byte.
 
-The CH32V20X device header has no clock enable bit for SPI2. The example
-sets bit 14 of `RCC_APB1PCENR` itself.
-
 ### timer-pwm
 
 An advanced timer and TIM3 (general timer) make PWM. A second channel of

@@ -29,10 +29,6 @@
 #include "BasicDebugSerial.h"
 #include "Version.h"
 
-#if defined(CH32V20x_D8W)
-constexpr uint32_t RCC_SPI2EN_V20X = 0x00004000; // RM CH32V20x: RCC_APB1PCENR bit 14
-#endif
-
 namespace {
 using hw::Spi;
 using Prescaler = Spi::BaudRatePrescaler;
@@ -261,12 +257,11 @@ void os_startup_initialize_hardware() {
    Rcc::enableUSART1Clock();
    Rcc::enableDMA1Clock();
 #if defined(CH32V20x_D8W)
-   RCC->APB2PCENR |= RCC_IOPDEN; // Rcc has no enableGPIODClock() on CH32V20X
+   Rcc::enableGPIODClock();
    Rcc::enableSPI1Clock();
-   RCC->APB1PCENR |= RCC_SPI2EN_V20X; // the CH32V20X device header has no SPI2 enable bit
 #else
    Rcc::enableDMA2Clock();
-   Rcc::enableSPI2Clock();
    Rcc::enableSPI3Clock();
 #endif
+   Rcc::enableSPI2Clock();
 }
