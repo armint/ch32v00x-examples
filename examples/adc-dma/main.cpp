@@ -33,9 +33,9 @@ constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::Cycles239_5;
 // PCLK2 is 48 MHz, div 4 -> 12 MHz. The limit is 14 MHz.
 constexpr Adc::ClockDivider adcClockDivider = Adc::ClockDivider::div4;
 #else
-GPIO_TypeDef *const adcPort = GPIOD;
+GPIO_TypeDef *const adcPort = GPIOC;
 constexpr uint8_t adcPin = 4;
-constexpr Adc::Channel pinChannel = Adc::Channel::PD4;
+constexpr Adc::Channel pinChannel = Adc::Channel::PC4;
 constexpr Adc::Channel vrefChannel = Adc::Channel::Vrefint;
 constexpr Adc::SamplingCycles samplingTime = Adc::SamplingCycles::Cycles241;
 // Main clock div 4 -> 12MHz

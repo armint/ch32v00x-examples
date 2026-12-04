@@ -29,7 +29,7 @@ These examples build for all chips, except where the text tells otherwise.
   are PB0 (channel 8, header P2-29) and Vrefint (channel 17). On CH32V208,
   the channels are PB0 (channel 8) and Vrefint (channel 17). Expect about
   1490 counts for Vrefint at 3.3 V. On CH32V002, CH32V003 and CH32V006,
-  the channels are PD4 (channel 7) and Vrefint (channel 8).
+  the channels are PC4 (channel 2) and Vrefint (channel 8).
 - `basicdebugserial`: Simple serial output for debugging. The output does
   not use interrupts.
 - `blink`: Basic LED blink example.
