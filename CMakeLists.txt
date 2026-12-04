@@ -232,13 +232,13 @@ IF (CMAKE_CROSSCOMPILING)
     add_subdirectory(examples/debugserial)
     add_subdirectory(examples/debugserial_echo)
     add_subdirectory(examples/fastpin)
+    add_subdirectory(examples/adc)
+    add_subdirectory(examples/adc-dma)
     add_subdirectory(examples/gpio)
     # The USB device driver of ch32v00x-system exists only for CH32V307.
     IF (MCU MATCHES CH32V307_D8C)
         add_subdirectory(examples/usb-loopback)
         add_subdirectory(examples/usb-double-buffer)
-        # The ADC driver of ch32v00x-system exists for CH32V307 with ADC1 and ADC2.
-        add_subdirectory(examples/adc-v30x)
         # The timer-pwm example uses TIM10, TIM3, DMA2 and the pins of the YD-CH32V307VCT6 board.
         add_subdirectory(examples/timer-pwm)
         # The spi example uses SPI2, SPI3 (remap), DMA2 and the pins of the YD-CH32V307VCT6 board.
@@ -252,10 +252,6 @@ IF (CMAKE_CROSSCOMPILING)
     ENDIF ()
     # The DMA2 checks of the Dma example run only on CH32V307.
     add_subdirectory(examples/dma)
-    # CH32V208 has no ADC driver yet.
-    IF (NOT MCU MATCHES CH32V208_D8W)
-        add_subdirectory(examples/adc-dma)
-    ENDIF ()
     add_subdirectory(examples/timer)
     add_subdirectory(examples/flash)
     # The CH32V307 has no I2C driver yet.

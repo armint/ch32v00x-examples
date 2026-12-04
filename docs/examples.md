@@ -22,12 +22,14 @@ On CH32V307, the examples use the YD-CH32V307VCT6 board:
 
 These examples build for all chips, except where the text tells otherwise.
 
+- `adc`: Hardware test of the `Adc` driver. See [adc](#adc).
 - `adc-dma`: Analog-to-Digital Converter (ADC) example with DMA. DMA1
   channel 1 copies two ADC channels into memory in a loop. The program
   prints the two values on USART1 every 500 ms. On CH32V307, the channels
-  are PB0 (channel 8, header P2-29) and Vrefint (channel 17). Expect about
-  1490 counts for Vrefint at 3.3 V. This example does not build for
-  CH32V208_D8W.
+  are PB0 (channel 8, header P2-29) and Vrefint (channel 17). On CH32V208,
+  the channels are PB0 (channel 8) and Vrefint (channel 17). Expect about
+  1490 counts for Vrefint at 3.3 V. On CH32V002, CH32V003 and CH32V006,
+  the channels are PD4 (channel 7) and Vrefint (channel 8).
 - `basicdebugserial`: Simple serial output for debugging. The output does
   not use interrupts.
 - `blink`: Basic LED blink example.
@@ -49,6 +51,28 @@ These examples build for all chips, except where the text tells otherwise.
   the last 100 ms. On CH32V307, TIM2 channel 1 drives the LED on PA15, and
   TIM3 channel 1 drives the blue LED on PB4. CH32V002, CH32V003 and
   CH32V006 use TIM2 channels 3 and 4 on PD4 and PD5.
+
+### adc
+
+The example reads Vrefint (the internal reference voltage, 1.2 V typical)
+and one input pin once a second. It prints the ADC clock at start-up. Then
+it prints the two raw values and the VDD estimate on USART1. It uses the
+`Adc` functions that all families share: `enableClock()`,
+`configureClock()`, `enable()`, `calibrate()`, `enableInternalChannels()`
+and `convert()`.
+
+| Chip | Input pin | Vrefint | ADC clock | Vrefint at 3.3 V | Full scale |
+|---|---|---|---|---|---|
+| CH32V307 | PB0 (channel 8, header P2-29) | channel 17 | 12 MHz (PCLK2 72 MHz / 6) | about 1490 | 4095 |
+| CH32V208 | PB0 (channel 8) | channel 17 | 12 MHz (PCLK2 48 MHz / 4) | about 1490 | 4095 |
+| CH32V002, CH32V006 | PC4 (channel 2) | channel 8 | 12 MHz (HCLK 48 MHz / 4) | about 1490 | 4095 |
+| CH32V003 | PC4 (channel 2) | channel 8 | 6 MHz (HCLK 48 MHz / 8) | about 372 | 1023 (10-bit) |
+
+Connect the input pin with a jumper wire. The pin reads the full scale on
+3V3 and about 0 on GND. An open pin gives a floating value.
+
+On CH32V307, the start-up code sets the APB2 prescaler to 2 before the
+USART starts, because the ADC clock must not be more than 14 MHz.
 
 ### fastpin
 
@@ -210,12 +234,6 @@ again. The serial line shows each check and then the result.
 
 These examples build only for CH32V307_D8C.
 
-- `adc-v30x`: Hardware test of the `Adc` driver. It prints the ADC clock
-  at start-up on USART1. Then it reads Vrefint (channel 17) and PB0
-  (channel 8, header P2-29) once a second. It prints the raw values and
-  the VDDA estimate. It uses `Adc::convert()` and `Adc::configureClock()`.
-  Expect about 1490 counts for Vrefint at 3.3 V. PB0 reads about 4095 on
-  3V3 and about 0 on GND.
 - `spi`: Hardware test of the `hw::Spi` driver. See [spi](#spi).
 - `timer-pwm`: Hardware test of the `hw::Timer` driver. See
   [timer-pwm](#timer-pwm).

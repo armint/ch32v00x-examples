@@ -64,8 +64,6 @@ If you do not set `MCU`, the build uses `CH32V006`.
 
 Not all examples build for all chips:
 
-- `adc-dma` does not build for CH32V208_D8W, because ch32v00x-system has no
-  ADC driver for that chip.
 - `i2c-master` and `i2c-slave` do not build for CH32V307_D8C, because
   ch32v00x-system has no I2C driver for that chip.
 - `clock-time`, `cycle-counter` and `rcc` build only for CH32V208_D8W and
