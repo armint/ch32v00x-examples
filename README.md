@@ -11,7 +11,7 @@ microcontrollers. The examples use three libraries:
   interfaces, for example `SerialWritable`, on the ch32v00x-system drivers.
 
 Each example is a small program that shows one driver or one function.
-Many CH32V307 examples are also hardware tests. They show `PASS` or `FAIL`
+Many examples are also hardware tests. They show `PASS` or `FAIL`
 on the serial line and on the LED.
 
 ## Supported chips
