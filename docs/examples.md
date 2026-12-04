@@ -183,13 +183,17 @@ These examples do not build for CH32V307_D8C.
 ## Examples for CH32V208 and CH32V307
 
 These examples build only for CH32V208_D8W and CH32V307_D8C. They use the
-free-running 64-bit SysTick counter, the APB1 prescaler, TIM1 and TIM3.
+free-running 64-bit SysTick counter, the APB1 prescaler, TIM1, TIM3, SPI1
+and SPI2.
 
 - `clock-time`: Hardware test of the clock and the time base. See
   [clock-time](#clock-time).
 - `cycle-counter`: Hardware test of `hw::CycleCounter`. See
   [cycle-counter](#cycle-counter).
 - `rcc`: Hardware test of the `Rcc` driver. See [rcc](#rcc).
+- `spi`: Hardware test of the `hw::Spi` driver. See [spi](#spi).
+- `timer-pwm`: Hardware test of the `hw::Timer` driver. See
+  [timer-pwm](#timer-pwm).
 
 ### clock-time
 
@@ -230,31 +234,18 @@ For TIM3 (APB1) and TIM1 (APB2), the example writes the PSC register
 before and after the clock enable. Then it resets the timer and reads PSC
 again. The serial line shows each check and then the result.
 
-## Examples for CH32V307
-
-These examples build only for CH32V307_D8C.
-
-- `spi`: Hardware test of the `hw::Spi` driver. See [spi](#spi).
-- `timer-pwm`: Hardware test of the `hw::Timer` driver. See
-  [timer-pwm](#timer-pwm).
-- `usb-loopback`: Hardware test of `hw::UsbDevice` on USBHS (PB6 and PB7).
-  See [examples/usb-loopback/README.md](../examples/usb-loopback/README.md).
-- `usb-double-buffer`: Hardware test of the double-buffered bulk OUT
-  endpoint of `hw::UsbDevice`. See
-  [examples/usb-double-buffer/README.md](../examples/usb-double-buffer/README.md).
-
 ### spi
 
-SPI2 is the master on PB13 (SCK), PB14 (MISO) and PB15 (MOSI). SPI3 is
-the slave, with the remap, on PC10 (SCK), PC11 (MISO) and PC12 (MOSI).
-Both use the settings of the JTAG fast path of the firmware:
+SPI2 is the master on PB13 (SCK), PB14 (MISO) and PB15 (MOSI). The slave is
+SPI3 (with the remap) on CH32V307 and SPI1 on CH32V208. Both use the
+settings of the JTAG fast path of the firmware:
 
 - SCK is high when idle.
 - The interface samples the data on the second edge.
 - LSB first, 8-bit frames.
 - Software NSS.
 
-Connect three wires on header P3:
+On CH32V307, connect three wires on header P3 (SPI3 on PC10, PC11, PC12):
 
 - PB13 (P3-45) to PC10 (P3-22).
 - PC11 (P3-21) to PB14 (P3-44).
@@ -263,25 +254,52 @@ Connect three wires on header P3:
 PC10 to PC12 are also microSD lines of the YD-CH32V307VCT6 board. Keep the
 card slot empty.
 
+On CH32V208, connect three wires (SPI1 on PA5, PA6, PA7):
+
+- PB13 to PA5.
+- PA6 to PB14.
+- PB15 to PA7.
+
 The example sends 64 bytes in both directions. First it uses polling
-(`transfer()`) at PCLK1/64. Then it uses DMA at PCLK1/64, /16 and /8. The
-DMA channels are DMA1 channels 4 and 5 (SPI2) and DMA2 channels 1 and 2
-(SPI3). The serial line shows the wires, each check and then the result.
-A missing wire gives a FAIL with the first wrong byte.
+(`transfer()`) at PCLK1/64. Then it uses DMA at PCLK1/64, /16 and /8. On
+CH32V307, the DMA channels are DMA1 channels 4 and 5 (SPI2) and DMA2
+channels 1 and 2 (SPI3). On CH32V208, they are DMA1 channels 4 and 5
+(SPI2) and DMA1 channels 2 and 3 (SPI1). The serial line shows the wires,
+each check and then the result. A missing wire gives a FAIL with the first
+wrong byte.
+
+The CH32V20X device header has no clock enable bit for SPI2. The example
+sets bit 14 of `RCC_APB1PCENR` itself.
 
 ### timer-pwm
 
-TIM10 (advanced timer) makes PWM on PC11 (channel 4). TIM3 (general
-timer) makes PWM on PB4 (channel 1). A second channel of each timer
-samples the pin with a compare DMA request: TIM10 on DMA2 channel 8, TIM3
-on DMA1 channel 3. The pin must be high before the PWM compare value and
-low after it.
+An advanced timer and TIM3 (general timer) make PWM. A second channel of
+each timer samples the pin with a compare DMA request. The pin must be
+high before the PWM compare value and low after it. No wires are needed
+on CH32V208.
 
-The example also checks these functions:
+| | Advanced timer | General timer |
+|---|---|---|
+| CH32V307 | TIM10 CH4 on PC11, sample CH1 on DMA2 channel 8 | TIM3 CH1 on PB4 (partial remap), sample CH4 on DMA1 channel 3 |
+| CH32V208 | TIM1 CH1 on PA8, sample CH4 on DMA1 channel 4 | TIM3 CH1 on PA6, sample CH4 on DMA1 channel 3 |
 
-- The update DMA request of TIM10 (DMA2 channel 11).
+The example also checks these functions on the advanced timer (TIM10 on
+CH32V307, TIM1 on CH32V208):
+
+- The update DMA request (DMA2 channel 11 on CH32V307, DMA1 channel 5 on
+  CH32V208).
 - The one-pulse mode.
 - The counter set and get.
 
 PC11 is also a microSD line of the YD-CH32V307VCT6 board. Do not put a
 card in the slot. The serial line shows each check and then the result.
+
+## Examples for CH32V307
+
+These examples build only for CH32V307_D8C.
+
+- `usb-loopback`: Hardware test of `hw::UsbDevice` on USBHS (PB6 and PB7).
+  See [examples/usb-loopback/README.md](../examples/usb-loopback/README.md).
+- `usb-double-buffer`: Hardware test of the double-buffered bulk OUT
+  endpoint of `hw::UsbDevice`. See
+  [examples/usb-double-buffer/README.md](../examples/usb-double-buffer/README.md).

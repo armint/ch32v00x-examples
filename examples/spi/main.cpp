@@ -1,17 +1,22 @@
-// Hardware test of hw::Spi on CH32V307 (YD-CH32V307VCT6 board). SPI2 is the master, SPI3 (remap)
-// is the slave, with the settings of the JTAG fast path of the firmware: SCK idles high, sample on
-// the second edge, LSB first, 8-bit frames, software NSS. The result goes to USART1 (PA9, 115200
-// baud) and the LED on PB4: slow blink for PASS, fast blink for FAIL.
+// Hardware test of hw::Spi on CH32V307 (YD-CH32V307VCT6 board) and CH32V208. SPI2 is the master.
+// The slave is SPI3 (remap) on CH32V307 and SPI1 on CH32V208, with the settings of the JTAG fast path of the firmware:
+// SCK idles high, sample on the second edge, LSB first, 8-bit frames, software NSS. The result goes to USART1 (PA9,
+// 115200 baud) and the LED: slow blink for PASS, fast blink for FAIL (PB4 on CH32V307, PD4 on CH32V208).
 //
-// Add three wires (YD header P3):
+// CH32V307: add three wires (YD header P3):
 //   SCK:  PB13 (P3-45, SPI2 SCK)  -> PC10 (P3-22, SPI3 SCK)
 //   MISO: PC11 (P3-21, SPI3 MISO) -> PB14 (P3-44, SPI2 MISO)
 //   MOSI: PB15 (P3-43, SPI2 MOSI) -> PC12 (P3-20, SPI3 MOSI)
 // PC10 to PC12 are also microSD lines of the board. Do not insert a card.
+// CH32V208: add three wires:
+//   SCK:  PB13 (SPI2 SCK)  -> PA5 (SPI1 SCK)
+//   MISO: PA6 (SPI1 MISO)  -> PB14 (SPI2 MISO)
+//   MOSI: PB15 (SPI2 MOSI) -> PA7 (SPI1 MOSI)
 //
 // 1. Polling: one frame at a time with transfer() on the master, write() and read() on the slave.
-// 2. DMA: a block in both directions at three speeds. SPI2 RX/TX on DMA1 channels 4/5, SPI3 RX/TX
-//    on DMA2 channels 1/2 (RM tables 11-2 and 11-3).
+// 2. DMA: a block in both directions at three speeds. CH32V307: SPI2 RX/TX on DMA1 channels 4/5,
+//    SPI3 RX/TX on DMA2 channels 1/2 (RM tables 11-2 and 11-3). CH32V208: SPI2 RX/TX on DMA1
+//    channels 4/5, SPI1 RX/TX on DMA1 channels 2/3.
 #include <Afio.h>
 #include <delaybusywait.h>
 #include <peripherals/Dma.h>
@@ -23,6 +28,10 @@
 
 #include "BasicDebugSerial.h"
 #include "Version.h"
+
+#if defined(CH32V20x_D8W)
+constexpr uint32_t RCC_SPI2EN_V20X = 0x00004000; // RM CH32V20x: RCC_APB1PCENR bit 14
+#endif
 
 namespace {
 using hw::Spi;
@@ -37,8 +46,20 @@ uint8_t masterRx[blockSize];
 uint8_t slaveTx[blockSize];
 uint8_t slaveRx[blockSize];
 
+#if defined(CH32V20x_D8W)
+SPI_TypeDef *const slaveRegisters = SPI1;
+DMA_TypeDef *const slaveDma = DMA1;
+constexpr uint8_t slaveRxChannel = 2;
+constexpr uint8_t slaveTxChannel = 3;
+#else
+SPI_TypeDef *const slaveRegisters = SPI3;
+DMA_TypeDef *const slaveDma = DMA2;
+constexpr uint8_t slaveRxChannel = 1;
+constexpr uint8_t slaveTxChannel = 2;
+#endif
+
 const Spi master(SPI2);
-const Spi slave(SPI3);
+const Spi slave(slaveRegisters);
 
 void result(const char *what, bool pass) {
    basicDebugSerial.println("%s: %s", what, pass ? "ok" : "FAIL");
@@ -58,15 +79,25 @@ void configurePins() {
    out(GPIOB, 13); // SPI2 SCK
    out(GPIOB, 15); // SPI2 MOSI
    in(GPIOB, 14);  // SPI2 MISO
+#if defined(CH32V20x_D8W)
+   in(GPIOA, 5);  // SPI1 SCK
+   in(GPIOA, 7);  // SPI1 MOSI
+   out(GPIOA, 6); // SPI1 MISO
+#else
    in(GPIOC, 10);  // SPI3 SCK (remap)
    in(GPIOC, 12);  // SPI3 MOSI (remap)
    out(GPIOC, 11); // SPI3 MISO (remap)
    hw::Afio::remapSpi3(true);
+#endif
 }
 
 // Both SPIs from reset, with the settings of the firmware. The slave ignores its prescaler.
 void configureSpis(Prescaler prescaler) {
+#if defined(CH32V20x_D8W)
+   Rcc::resetSPI1();
+#else
    Rcc::resetSPI3();
+#endif
    master.disable();
    slave.configure(Prescaler::Div2, Spi::Mode::Slave, Spi::ClockPolarity::High, Spi::ClockPhase::TwoEdge,
                    Spi::DataSize::Bits8, Spi::FirstBit::Lsb, Spi::NssMode::Soft);
@@ -150,12 +181,12 @@ void checkDma(Prescaler prescaler, uint32_t divider) {
    fillPatterns();
    const Dma::Channel masterRxDma(DMA1, 4);
    const Dma::Channel masterTxDma(DMA1, 5);
-   const Dma::Channel slaveRxDma(DMA2, 1);
-   const Dma::Channel slaveTxDma(DMA2, 2);
+   const Dma::Channel slaveRxDma(slaveDma, slaveRxChannel);
+   const Dma::Channel slaveTxDma(slaveDma, slaveTxChannel);
 
    // Slave first: its TX request loads the first frame at once. The master TX starts the clock.
-   startChannel(slaveRxDma, SPI3->DATAR, slaveRx, Dma::Direction::PeripheralToMemory);
-   startChannel(slaveTxDma, SPI3->DATAR, slaveTx, Dma::Direction::MemoryToPeripheral);
+   startChannel(slaveRxDma, slaveRegisters->DATAR, slaveRx, Dma::Direction::PeripheralToMemory);
+   startChannel(slaveTxDma, slaveRegisters->DATAR, slaveTx, Dma::Direction::MemoryToPeripheral);
    slave.enableRxDma();
    slave.enableTxDma();
    startChannel(masterRxDma, SPI2->DATAR, masterRx, Dma::Direction::PeripheralToMemory);
@@ -185,9 +216,13 @@ void checkDma(Prescaler prescaler, uint32_t divider) {
 int main() {
    basicDebugSerial.initialize();
    basicDebugSerial.println("SPI example " VERSION_STRING);
+#if defined(CH32V20x_D8W)
+   basicDebugSerial.println("Wires: PB13 to PA5, PA6 to PB14, PB15 to PA7.");
+#else
    basicDebugSerial.println(
    "Wires: PB13 (P3-45) to PC10 (P3-22), PC11 (P3-21) to PB14 (P3-44), PB15 (P3-43) to PC12 (P3-20).");
    basicDebugSerial.println("No microSD card in the slot.");
+#endif
 
    configurePins();
    checkPolling();
@@ -199,7 +234,11 @@ int main() {
 
    basicDebugSerial.println(ok ? "PASS" : "FAIL");
 
+#if defined(CH32V20x_D8W)
+   hw::GpioPin led(GPIOD, 4);
+#else
    hw::GpioPin led(GPIOB, 4); // blue LED of the board
+#endif
    led.configure(hw::GpioPin::Mode::Output, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None, hw::GpioPin::Speed::VeryHigh);
    while(true) {
       led.toggle();
@@ -221,7 +260,13 @@ void os_startup_initialize_hardware() {
    Rcc::enableAFIOClock();
    Rcc::enableUSART1Clock();
    Rcc::enableDMA1Clock();
+#if defined(CH32V20x_D8W)
+   RCC->APB2PCENR |= RCC_IOPDEN; // Rcc has no enableGPIODClock() on CH32V20X
+   Rcc::enableSPI1Clock();
+   RCC->APB1PCENR |= RCC_SPI2EN_V20X; // the CH32V20X device header has no SPI2 enable bit
+#else
    Rcc::enableDMA2Clock();
    Rcc::enableSPI2Clock();
    Rcc::enableSPI3Clock();
+#endif
 }
