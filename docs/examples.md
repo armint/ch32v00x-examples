@@ -16,7 +16,7 @@ On CH32V307, the examples use the YD-CH32V307VCT6 board:
 - The clock is 144 MHz from the 8 MHz crystal.
 
 `clock-time`, `cycle-counter`, `dma`, `flash`, `gpio`, `rcc`, `spi` and
-`timer-pwm` show the result on the serial line as `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL.
+`timer-pwm` show the result on the serial line as `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL. `gpio` shows the result on two LEDs in a different way (see [gpio](#gpio)).
 
 ## Common examples
 

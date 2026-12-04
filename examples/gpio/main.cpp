@@ -10,8 +10,8 @@
 //
 // 1. Self-check, no action needed. It checks the registers of Afio and Exti,
 //    and the interrupt path: it sets a software interrupt on three EXTI lines
-//    and counts the handler calls. On CH32V208 and CH32V307, line 12 has its
-//    own interrupt, and lines 6 and 8 share EXTI9_5. On CH32V00X, lines 2, 6
+//    and counts the handler calls. On CH32V208 and CH32V307, line 12 is on
+//    EXTI15_10, and lines 6 and 8 share EXTI9_5. On CH32V00X, lines 2, 6
 //    and 7 share EXTI7_0. The serial line shows each check and the result.
 //    - FAIL: LED1 and LED2 blink in turn, 100 ms each, without end.
 //    - PASS: LED1 and LED2 light together for 0.5 s, then go off for 0.5 s.
@@ -67,7 +67,7 @@ GPIO_TypeDef *keyPort() {
    return GPIOB;
 }
 // A free line for the register checks, and three lines for the interrupt path:
-// line 12 has its own interrupt, lines 6 and 8 share EXTI9_5.
+// line 12 is on EXTI15_10, lines 6 and 8 share EXTI9_5.
 constexpr uint8_t registerLine = 12;
 constexpr uint8_t lineA = 12;
 constexpr uint8_t lineB = 6;
@@ -160,16 +160,17 @@ bool checkAfio() {
    return pass && AFIO->PCFR1 == (pcfr1 & ~AFIO_PCFR1_SWJ_CFG) && AFIO->PCFR2 == pcfr2;
 }
 #else
-// The USART1 field takes each pin set that exists on all CH32V00X chips. No
-// other bit changes. At the end, the debug serial pins PC0/PC1 are back.
+// The USART1 field takes three pin sets that exist on all CH32V00X chips and
+// do not use PD1 (SWIO). On CH32V003 they set and clear both bits of the
+// field. On CH32V002 and CH32V006 they cover bits 6 and 7 of bits 9:6.
+// No other bit changes. At the end, the debug serial pins PC0/PC1 are back.
 bool checkAfio() {
    const uint32_t pcfr1 = AFIO->PCFR1;
    const uint32_t others = pcfr1 & ~hw::Afio::usart1RemapMask;
    bool pass = (pcfr1 & hw::Afio::usart1RemapMask) == static_cast<uint32_t>(hw::Afio::Usart1Remap::TxPC0RxPC1);
    // USART1 is the debug serial port: send all bytes before its pins move.
    basicDebugSerial.flush();
-   for(auto remap : { hw::Afio::Usart1Remap::Default, hw::Afio::Usart1Remap::TxPD0RxPD1, hw::Afio::Usart1Remap::TxPD6RxPD5,
-                      hw::Afio::Usart1Remap::TxPC0RxPC1 }) {
+   for(auto remap : { hw::Afio::Usart1Remap::Default, hw::Afio::Usart1Remap::TxPD6RxPD5, hw::Afio::Usart1Remap::TxPC0RxPC1 }) {
       hw::Afio::remapUsart1(remap);
       pass &= AFIO->PCFR1 == (others | static_cast<uint32_t>(remap));
    }
