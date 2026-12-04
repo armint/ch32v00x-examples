@@ -5,7 +5,8 @@
 On CH32V002, CH32V003, CH32V006 and CH32V208, the examples drive the LED
 on PD4. The serial examples use USART1 at 115200 baud:
 
-- On CH32V002, CH32V003 and CH32V006: PD5 (TX) and PD6 (RX).
+- On CH32V002, CH32V003 and CH32V006: PD5 (TX) and PD6 (RX). The `gpio`
+  example uses PC0 (TX) and PC1 (RX).
 - On CH32V208: PA9 (TX) and PA10 (RX).
 
 On CH32V307, the examples use the YD-CH32V307VCT6 board:
@@ -14,7 +15,7 @@ On CH32V307, the examples use the YD-CH32V307VCT6 board:
 - The serial examples use USART1 on PA9 (TX) and PA10 (RX) at 115200 baud.
 - The clock is 144 MHz from the 8 MHz crystal.
 
-`clock-time`, `cycle-counter`, `dma`, `flash`, `rcc`, `spi` and
+`clock-time`, `cycle-counter`, `dma`, `flash`, `gpio`, `rcc`, `spi` and
 `timer-pwm` show the result on the serial line as `PASS` or `FAIL`. The LED blinks slowly for PASS and quickly for FAIL.
 
 ## Common examples
@@ -40,6 +41,8 @@ These examples build for all chips, except where the text tells otherwise.
 - `fastpin`: Hardware test of `hw::FastPin`: pin writes, pin reads and the
   direction switch. See [fastpin](#fastpin).
 - `flash`: Hardware test of the `Flash` driver. See [flash](#flash).
+- `gpio`: Hardware test of `hw::Afio`, `Exti` and `GpioInterrupt`. It uses
+  two LEDs and a key. See [gpio](#gpio).
 - `timer`: Timer example. Two timer channels drive two LEDs with PWM
   (pulse-width modulation), without code in the main loop. One period is
   1 s. The first LED is on for the first 100 ms. The second LED is on for
@@ -68,6 +71,38 @@ The test fails in these cases:
 On CH32V208 and CH32V307, the self-check also sets PB8 to an input with
 pull-down and back to a floating input. This checks the CFGHR register
 (pins 8-15).
+
+### gpio
+
+A self-check tests the AFIO and EXTI registers. It also tests the
+interrupt path with software interrupts on three EXTI lines. The serial
+line shows each check and then the result. The two LEDs also show the
+result:
+
+- FAIL: LED1 and LED2 blink in turn.
+- PASS: LED1 and LED2 light together for 0.5 s.
+
+After PASS, LED2 follows the key. LED1 toggles at each key press. The key
+is active low. The pin has the internal pull-up.
+
+| Chip | LED1 | LED2 | Key | USART1 TX, RX |
+|---|---|---|---|---|
+| CH32V002, CH32V003, CH32V006 | PD4 | PD5 | PC3 | PC0, PC1 |
+| CH32V208 | PD4 | PD5 | PB3 | PA9, PA10 |
+| CH32V307 | PA15 | PB4 | PB3 (USR key) | PA9, PA10 |
+
+On CH32V002, CH32V003 and CH32V006, PD5 is the default USART1 TX pin.
+Thus the example moves USART1 to PC0 (TX) and PC1 (RX) with the AFIO
+remap. Connect the serial adapter to PC0 and PC1. The serial output also
+shows that the remap works.
+
+Connect these jumper wires. The YD-CH32V307VCT6 board needs no wires.
+
+- CH32V002, CH32V003 and CH32V006: an LED with a series resistor from PD5
+  to GND, if the board has no LED on PD5. A push button from PC3 to GND.
+  On a board with an LED on another pin, connect that LED to PD4 or PD5.
+- CH32V208: an LED with a series resistor from PD5 to GND, if the board
+  has no LED on PD5. A push button from PB3 to GND.
 
 ### flash
 
@@ -181,8 +216,6 @@ These examples build only for CH32V307_D8C.
   the VDDA estimate. It uses `Adc::convert()` and `Adc::configureClock()`.
   Expect about 1490 counts for Vrefint at 3.3 V. PB0 reads about 4095 on
   3V3 and about 0 on GND.
-- `gpio-v30x`: Hardware test of `hw::Afio`, `Exti` and `GpioInterrupt`.
-  See [gpio-v30x](#gpio-v30x).
 - `spi`: Hardware test of the `hw::Spi` driver. See [spi](#spi).
 - `timer-pwm`: Hardware test of the `hw::Timer` driver. See
   [timer-pwm](#timer-pwm).
@@ -191,17 +224,6 @@ These examples build only for CH32V307_D8C.
 - `usb-double-buffer`: Hardware test of the double-buffered bulk OUT
   endpoint of `hw::UsbDevice`. See
   [examples/usb-double-buffer/README.md](../examples/usb-double-buffer/README.md).
-
-### gpio-v30x
-
-A self-check tests the AFIO and EXTI registers. It also tests the
-interrupt path with software interrupts. The result shows on the two LEDs:
-
-- FAIL: LED1 and LED2 blink in turn.
-- PASS: LED1 and LED2 light together for 0.5 s.
-
-After PASS, LED2 (PB4) follows the USR key (PB3). LED1 (PA15) toggles at
-each key press.
 
 ### spi
 

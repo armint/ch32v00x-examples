@@ -232,6 +232,7 @@ IF (CMAKE_CROSSCOMPILING)
     add_subdirectory(examples/debugserial)
     add_subdirectory(examples/debugserial_echo)
     add_subdirectory(examples/fastpin)
+    add_subdirectory(examples/gpio)
     # The USB device driver of ch32v00x-system exists only for CH32V307.
     IF (MCU MATCHES CH32V307_D8C)
         add_subdirectory(examples/usb-loopback)
@@ -242,8 +243,6 @@ IF (CMAKE_CROSSCOMPILING)
         add_subdirectory(examples/timer-pwm)
         # The spi example uses SPI2, SPI3 (remap), DMA2 and the pins of the YD-CH32V307VCT6 board.
         add_subdirectory(examples/spi)
-        # Afio, Exti and GpioInterrupt of the V30x family.
-        add_subdirectory(examples/gpio-v30x)
     ENDIF ()
     # CH32V20X and CH32V30X: the free-running 64-bit SysTick, the APB1 prescaler, TIM1 and TIM3.
     IF (MCU MATCHES CH32V208_D8W OR MCU MATCHES CH32V307_D8C)
