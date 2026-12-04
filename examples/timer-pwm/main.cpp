@@ -255,7 +255,7 @@ void os_startup_initialize_hardware() {
    Rcc::enableDMA1Clock();
    Rcc::enableTIM3Clock();
 #if defined(CH32V20x_D8W)
-   RCC->APB2PCENR |= RCC_IOPDEN; // Rcc has no enableGPIODClock() on CH32V20X
+   Rcc::enableGPIODClock();
    Rcc::enableTIM1Clock();
 #else
    Rcc::enableDMA2Clock();
