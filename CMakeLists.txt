@@ -239,9 +239,11 @@ IF (CMAKE_CROSSCOMPILING)
     IF (MCU MATCHES CH32V307_D8C)
         add_subdirectory(examples/usb-loopback)
         add_subdirectory(examples/usb-double-buffer)
-        # The timer-pwm example uses TIM10, TIM3, DMA2 and the pins of the YD-CH32V307VCT6 board.
+    ENDIF ()
+    # CH32V307: TIM10, TIM3, DMA2 and the pins of the YD-CH32V307VCT6 board. CH32V208: TIM1 and TIM3.
+    # The spi example uses SPI2 and SPI3 (remap) on CH32V307, SPI2 and SPI1 on CH32V208.
+    IF (MCU MATCHES CH32V208_D8W OR MCU MATCHES CH32V307_D8C)
         add_subdirectory(examples/timer-pwm)
-        # The spi example uses SPI2, SPI3 (remap), DMA2 and the pins of the YD-CH32V307VCT6 board.
         add_subdirectory(examples/spi)
     ENDIF ()
     # CH32V20X and CH32V30X: the free-running 64-bit SysTick, the APB1 prescaler, TIM1 and TIM3.

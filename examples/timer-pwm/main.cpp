@@ -1,5 +1,6 @@
-// Hardware test of hw::Timer on CH32V307 (YD-CH32V307VCT6 board). The result goes to USART1
-// (PA9, 115200 baud) and the LED on PB4: slow blink for PASS, fast blink for FAIL.
+// Hardware test of hw::Timer on CH32V307 (YD-CH32V307VCT6 board) and CH32V208. The result goes to
+// USART1 (PA9, 115200 baud) and the LED: slow blink for PASS, fast blink for FAIL (PB4 on CH32V307,
+// PD4 on CH32V208). CH32V208 has no TIM10: it uses TIM1 (advanced timer) in its place. No wires.
 //
 // 1. PWM and a compare DMA request. The timer makes PWM (Pwm1, 25 % high) on a pin. A second
 //    channel of the same timer is Frozen (no pin). Its compare event is a DMA request that copies
@@ -9,8 +10,11 @@
 //      Sample channel CH1, DMA2 channel 8. Without enableMainOutput() the pin does not follow.
 //    - General timer: TIM3 CH1 on PB4 (partial remap, the LED). Sample channel CH4, DMA1 channel 3.
 //    On the YD board PC11 is also a microSD line (P3-21). Do not insert a card for this test.
-// 2. Update DMA request: four values go into ATRLR of TIM10 (DMA2 channel 11).
-// 3. One-pulse mode: the counter of TIM10 stops itself after one period.
+//    - CH32V208: TIM1 CH1 on PA8 (default map). Sample channel CH4, DMA1 channel 4. TIM3 CH1 on
+//      PA6 (default map). Sample channel CH4, DMA1 channel 3.
+// 2. Update DMA request: four values go into ATRLR of TIM10 (DMA2 channel 11), or of TIM1 (DMA1
+//    channel 5) on CH32V208.
+// 3. One-pulse mode: the counter of TIM10 (TIM1 on CH32V208) stops itself after one period.
 // 4. Counter set and get.
 #include <Afio.h>
 #include <delaybusywait.h>
@@ -26,6 +30,18 @@
 
 namespace {
 using Ch = hw::Timer::Channel;
+
+#if defined(CH32V20x_D8W)
+TIM_TypeDef *const advancedTimer = TIM1;
+DMA_TypeDef *const updateDma = DMA1;
+constexpr uint8_t updateDmaChannel = 5; // TIM1 UP
+constexpr const char *advancedName = "TIM1";
+#else
+TIM_TypeDef *const advancedTimer = TIM10;
+DMA_TypeDef *const updateDma = DMA2;
+constexpr uint8_t updateDmaChannel = 11; // TIM10 UP
+constexpr const char *advancedName = "TIM10";
+#endif
 
 bool ok = true;
 
@@ -133,19 +149,20 @@ void checkPwm(const PwmSetup &setup) {
 constexpr uint16_t reloadValues[] = { 501, 502, 503, 504 };
 
 void checkUpdateDma() {
-   basicDebugSerial.println("TIM10 update on DMA2 channel 11, memory to ATRLR:");
-   const hw::Timer t(TIM10);
+   basicDebugSerial.println("%s update on DMA%d channel %u, memory to ATRLR:", advancedName, updateDma == DMA1 ? 1 : 2,
+                            static_cast<unsigned>(updateDmaChannel));
+   const hw::Timer t(advancedTimer);
    configureTimeBase(t);
    t.setAutoReloadPreload(false);
    t.setPrescaler(0);
    t.generateUpdate();
    t.clearAllStatusFlags();
 
-   const Dma::Channel dma(DMA2, 11);
+   const Dma::Channel dma(updateDma, updateDmaChannel);
    dma.disable();
    dma.clearGlobalInterruptFlag();
-   dma.configure(const_cast<uint16_t *>(&TIM10->ATRLR), const_cast<uint16_t *>(reloadValues), Dma::DataSize::Size16Bits,
-                 Dma::DataSize::Size16Bits, Dma::Direction::MemoryToPeripheral, true, false);
+   dma.configure(const_cast<uint16_t *>(&advancedTimer->ATRLR), const_cast<uint16_t *>(reloadValues),
+                 Dma::DataSize::Size16Bits, Dma::DataSize::Size16Bits, Dma::Direction::MemoryToPeripheral, true, false);
    dma.setTransferCount(4);
    dma.enable();
    // Set the request after generateUpdate(), so that only the counter overflows count.
@@ -162,8 +179,8 @@ void checkUpdateDma() {
 }
 
 void checkOnePulseAndCounter() {
-   basicDebugSerial.println("TIM10 one-pulse mode and counter:");
-   const hw::Timer t(TIM10);
+   basicDebugSerial.println("%s one-pulse mode and counter:", advancedName);
+   const hw::Timer t(advancedTimer);
    configureTimeBase(t);
    t.generateUpdate();
    t.setCounter(1234 % ticksPerPeriod);
@@ -190,16 +207,26 @@ int main() {
    basicDebugSerial.initialize();
    basicDebugSerial.println("Timer PWM example " VERSION_STRING);
 
-   hw::GpioPin pc11(GPIOC, 11); // TIM10 CH4
-   pc11.configure(hw::GpioPin::Mode::Alternate, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None,
-                  hw::GpioPin::Speed::VeryHigh);
+   const auto alternate = [](hw::GpioPin pin) {
+      pin.configure(hw::GpioPin::Mode::Alternate, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None,
+                    hw::GpioPin::Speed::VeryHigh);
+   };
+#if defined(CH32V20x_D8W)
+   hw::GpioPin led(GPIOD, 4);
+   alternate({ GPIOA, 8 }); // TIM1 CH1
+   alternate({ GPIOA, 6 }); // TIM3 CH1
+
+   checkPwm({ "TIM1 (advanced) CH1 PWM on PA8, CH4 compare on DMA1 channel 4", TIM1, Ch::Ch1, Ch::Ch4, GPIOA, 8, DMA1, 4, true });
+   checkPwm({ "TIM3 (general) CH1 PWM on PA6, CH4 compare on DMA1 channel 3", TIM3, Ch::Ch1, Ch::Ch4, GPIOA, 6, DMA1, 3, false });
+#else
    hw::GpioPin led(GPIOB, 4); // TIM3 CH1 after the partial remap, blue LED of the board
-   led.configure(hw::GpioPin::Mode::Alternate, hw::GpioPin::OutputType::PushPull, hw::GpioPin::Pull::None,
-                 hw::GpioPin::Speed::VeryHigh);
+   alternate({ GPIOC, 11 });  // TIM10 CH4
+   alternate(led);
    hw::Afio::remapTim3(hw::Afio::Tim3Remap::Partial);
 
    checkPwm({ "TIM10 (advanced) CH4 PWM on PC11, CH1 compare on DMA2 channel 8", TIM10, Ch::Ch4, Ch::Ch1, GPIOC, 11, DMA2, 8, true });
    checkPwm({ "TIM3 (general) CH1 PWM on PB4, CH4 compare on DMA1 channel 3", TIM3, Ch::Ch1, Ch::Ch4, GPIOB, 4, DMA1, 3, false });
+#endif
    checkUpdateDma();
    checkOnePulseAndCounter();
 
@@ -226,7 +253,12 @@ void os_startup_initialize_hardware() {
    Rcc::enableAFIOClock();
    Rcc::enableUSART1Clock();
    Rcc::enableDMA1Clock();
-   Rcc::enableDMA2Clock();
    Rcc::enableTIM3Clock();
+#if defined(CH32V20x_D8W)
+   RCC->APB2PCENR |= RCC_IOPDEN; // Rcc has no enableGPIODClock() on CH32V20X
+   Rcc::enableTIM1Clock();
+#else
+   Rcc::enableDMA2Clock();
    RCC->APB2PCENR |= RCC_TIM10EN; // Rcc has no enableTIM10Clock() yet
+#endif
 }

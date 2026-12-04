@@ -66,8 +66,8 @@ Not all examples build for all chips:
 
 - `i2c-master` and `i2c-slave` do not build for CH32V307_D8C, because
   ch32v00x-system has no I2C driver for that chip.
-- `clock-time`, `cycle-counter` and `rcc` build only for CH32V208_D8W and
-  CH32V307_D8C.
+- `clock-time`, `cycle-counter`, `rcc`, `spi` and `timer-pwm` build only for
+  CH32V208_D8W and CH32V307_D8C.
 - The CH32V307 examples build only for CH32V307_D8C. [Examples](examples.md)
   lists them.
 
