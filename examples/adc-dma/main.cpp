@@ -7,7 +7,7 @@
 // - CH32V307 (YD-CH32V307VCT6 board): PB0 (header P2-29) and Vrefint. The start-up hook divides APB2
 //   by 2 (PCLK2 72 MHz), and the ADC clock is 72 MHz / 8 = 9 MHz (the limit is 14 MHz).
 // calibrate() runs before the DMA channel and the conversion start. CH32V002 and CH32V006 have no
-// calibration: the call only checks that the ADC is on. On CH32V208 and CH32V307, Vrefint is enabled
+// calibration: the call only switches the ADC on. On CH32V208 and CH32V307, Vrefint is enabled
 // after the calibration.
 #include "DebugSerial.h"
 #include "Version.h"

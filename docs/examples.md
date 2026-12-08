@@ -194,14 +194,16 @@ These examples do not build for CH32V307_D8C.
   a timeout. Use a second board with `i2c-slave`, or an I2C EEPROM with
   1-byte memory addresses, for example 24C02. SDA and SCL need pull-up
   resistors. On CH32V208, PC1 and PC2 are not I2C1 pins, so the example
-  does not drive the bus (see issue #12).
+  does not drive the bus (see
+  [issue #12](https://github.com/armint/ch32v00x-examples/issues/12)).
 - `i2c-slave`: I2C device with the address 0x50 on PC1 (SDA) and PC2
   (SCL). It is a 256-byte memory that the interrupts operate. The first
   byte that the master writes is the memory address. The memory address
   increments after each byte. The LED blinks to show that the program runs.
   The program has no serial output. Connect it to a second board with
   `i2c-master`: SDA, SCL and GND. On CH32V208, PC1 and PC2 are not I2C1
-  pins, so the example does not drive the bus (see issue #12).
+  pins, so the example does not drive the bus (see
+  [issue #12](https://github.com/armint/ch32v00x-examples/issues/12)).
 
 ## Examples for CH32V208 and CH32V307
 
