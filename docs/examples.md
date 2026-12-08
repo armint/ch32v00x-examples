@@ -30,15 +30,29 @@ These examples build for all chips, except where the text tells otherwise.
   the channels are PB0 (channel 8) and Vrefint (channel 17). Expect about
   1490 counts for Vrefint at 3.3 V. On CH32V002, CH32V003 and CH32V006,
   the channels are PC4 (channel 2) and Vrefint (channel 8).
-- `basicdebugserial`: Simple serial output for debugging. The output does
-  not use interrupts.
-- `blink`: Basic LED blink example.
-- `connect_interrupt`: Shows how to connect a member function to an
-  interrupt at run time.
-- `debugserial`: Serial output with two ring buffers, to decrease the
-  processor load.
+- `basicdebugserial`: Blocking serial output with `BasicDebugSerial`. Each
+  write waits until the USART accepts the byte. It uses no interrupt and no
+  buffer, so the program needs no USART1 interrupt handler. The program
+  prints a line every 2 s and toggles the LED.
+- `blink`: The smallest program. It toggles the LED every 150 ms with
+  `hw::GpioPin` and `delaymS()`. It also shows the minimum start-up hooks:
+  `SystemInit()`, the 1 ms SysTick tick and the GPIO clocks.
+- `connect_interrupt`: Connects a member function to an interrupt at run
+  time. `Interrupt::connectMemberHandler()` binds
+  `debugSerial.handleInterrupt()` to the USART1 interrupt, so the source has
+  no `USART1_IRQHandler()` function. Use this for a handler that belongs to
+  a driver object. The output is the same as the output of `debugserial`.
+- `debugserial`: Serial output with interrupts, to decrease the processor
+  load. `DebugSerial` puts the bytes into a 128-byte transmit ring buffer.
+  The USART1 interrupt sends them. When the buffer is full, a write sends
+  bytes by polling. The program prints a line every 1 s and toggles the
+  LED.
 - `debugserial_echo`: Sends each received character back on the serial
-  line and toggles the LED for each character.
+  line and toggles the LED for each character. `Serial` has a 128-byte
+  transmit ring buffer and a 32-byte receive ring buffer, and the USART1
+  interrupt operates both. When the receive buffer is full, the interrupt
+  drops the new byte. Connect a terminal at 115200 baud. Type characters on
+  the terminal.
 - `dma`: Hardware test of the `Dma` driver. See [dma](#dma).
 - `fastpin`: Hardware test of `hw::FastPin`: pin writes, pin reads and the
   direction switch. See [fastpin](#fastpin).
@@ -173,12 +187,19 @@ request. The serial line shows each check and then the result.
 
 These examples do not build for CH32V307_D8C.
 
-- `i2c-master`: I2C master on PC1 (SDA) and PC2 (SCL) at 100 kHz. It
-  writes a counter value to address 0x00 of the I2C device 0x50. Then it
-  reads the value back and prints the result on USART1.
+- `i2c-master`: I2C master on PC1 (SDA) and PC2 (SCL) at 100 kHz. Once a
+  second, it writes a counter value to address 0x00 of the I2C device 0x50.
+  Then it reads the value back with a repeated start and prints the result
+  on USART1. The helper functions of the example poll the status flags with
+  a timeout. Use a second board with `i2c-slave`, or an I2C EEPROM with
+  1-byte memory addresses, for example 24C02. SDA and SCL need pull-up
+  resistors.
 - `i2c-slave`: I2C device with the address 0x50 on PC1 (SDA) and PC2
-  (SCL). It is a 256-byte memory that the interrupts operate. Connect it to
-  a second board with `i2c-master`.
+  (SCL). It is a 256-byte memory that the interrupts operate. The first
+  byte that the master writes is the memory address. The memory address
+  increments after each byte. The LED blinks to show that the program runs.
+  The program has no serial output. Connect it to a second board with
+  `i2c-master`: SDA, SCL and GND.
 
 ## Examples for CH32V208 and CH32V307
 
