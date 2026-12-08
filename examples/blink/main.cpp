@@ -1,3 +1,8 @@
+// The smallest program: hw::GpioPin sets the LED pin to a push-pull output, and the main loop toggles it
+// every 150 ms with delaymS(). The LED is on PD4, or on PB4 on CH32V307 (YD-CH32V307VCT6 board).
+// It also shows the minimum start-up hooks: os_startup_initialize_hardware_early() calls SystemInit(),
+// and os_startup_initialize_hardware() starts the 1 ms SysTick tick that delaymS() needs and enables
+// the clocks of the GPIO ports.
 #include <delaybusywait.h>
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>

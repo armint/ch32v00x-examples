@@ -1,3 +1,11 @@
+// I2C device on I2C1 with the address 0x50: PC1 (SDA) and PC2 (SCL). I2CMemory is a 256-byte
+// memory that the I2C event interrupt operates:
+// - The first byte that the master writes is the memory address. The next bytes go into the memory.
+// - A read gives the bytes from the current memory address.
+// - The memory address increments after each byte and wraps from 255 to 0.
+// The error interrupt clears the error flags. The LED on PD4 blinks to show that the program runs.
+// The example has no serial output. Connect it to a second board with i2c-master: SDA, SCL and GND,
+// with pull-up resistors on SDA and SCL.
 #include <peripherals/GpioPin.h>
 #include <peripherals/I2C.h>
 #include <startup-hooks.h>
