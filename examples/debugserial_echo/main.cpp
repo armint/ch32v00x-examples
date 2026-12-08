@@ -1,3 +1,7 @@
+// Serial echo: serial (Serial) has a 128-byte transmit and a 32-byte receive ring buffer, and the
+// USART1 interrupt fills and empties them. The main loop reads each received character, sends it back
+// and toggles the LED. When the receive buffer is full, the interrupt drops the new byte.
+// Connect a terminal to USART1 at 115200 baud and type.
 #include <delaybusywait.h>
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>

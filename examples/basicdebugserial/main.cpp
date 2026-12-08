@@ -1,3 +1,7 @@
+// Blocking serial output: basicDebugSerial (BasicDebugSerial) writes each byte to USART1 (115200 baud)
+// and waits until the USART accepts it. It uses no interrupt and no buffer, so the program needs no
+// USART1 interrupt handler. The CPU waits for the line, so use it for start-up messages and tests.
+// The example prints the version and the system clock, then a line every 2 s. The LED toggles at each line.
 #include <delaybusywait.h>
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>

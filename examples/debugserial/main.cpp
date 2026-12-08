@@ -1,3 +1,8 @@
+// Interrupt-driven serial output: debugSerial (DebugSerial) puts the bytes into a 128-byte transmit
+// ring buffer and returns. USART1_IRQHandler() sends them, so the CPU does not wait for the line.
+// When the buffer is full, write() sends bytes by polling until it has space again.
+// The example prints the version and the system clock on USART1 (115200 baud), then a line every 1 s.
+// The LED toggles at each line.
 #include <delaybusywait.h>
 #include <peripherals/GpioPin.h>
 #include <startup-hooks.h>

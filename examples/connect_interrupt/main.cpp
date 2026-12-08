@@ -1,3 +1,8 @@
+// Connects a member function to an interrupt at run time. The source has no USART1_IRQHandler()
+// function: Interrupt::connectMemberHandler() binds debugSerial.handleInterrupt() to USART1_IRQn.
+// Use this when the interrupt handler belongs to a driver object, or when the handler must change at
+// run time. The output is the same as in debugserial: a line on USART1 (115200 baud) every 1 s, and
+// the LED toggles at each line.
 #include <wch_device.h>
 
 #include <delaybusywait.h>
