@@ -1,11 +1,14 @@
 // ADC with DMA: the ADC scans two channels without end, and DMA1 channel 1 copies each result into a
 // buffer of two 16-bit values in circular mode. After one software start, the CPU only reads the buffer.
 // The main loop prints values[0] (the pin) and values[1] (Vrefint) on USART1 (115200 baud) every 500 ms.
-// - CH32V002, CH32V003, CH32V006: PC4 and Vrefint. ADC clock 48 MHz / 4 = 12 MHz.
-// - CH32V208: PB0 and Vrefint. ADC clock PCLK2 48 MHz / 4 = 12 MHz.
+// - CH32V002, CH32V006: PC4 and Vrefint. ADC clock 48 MHz / 4 = 12 MHz (the limit is 48 MHz).
+// - CH32V003: PC4 and Vrefint. ADC clock 48 MHz / 4 = 12 MHz. This needs VDD >= 3.2 V (6 MHz at 2.8 V).
+// - CH32V208: PB0 and Vrefint. ADC clock PCLK2 48 MHz / 4 = 12 MHz (the limit is 14 MHz).
 // - CH32V307 (YD-CH32V307VCT6 board): PB0 (header P2-29) and Vrefint. The start-up hook divides APB2
-//   by 2 (PCLK2 72 MHz), and the ADC clock is 72 MHz / 8 = 9 MHz.
-// The ADC clock limit is 14 MHz. The ADC is calibrated before the DMA channel and the conversion start.
+//   by 2 (PCLK2 72 MHz), and the ADC clock is 72 MHz / 8 = 9 MHz (the limit is 14 MHz).
+// calibrate() runs before the DMA channel and the conversion start. CH32V002 and CH32V006 have no
+// calibration: the call only checks that the ADC is on. On CH32V208 and CH32V307, Vrefint is enabled
+// after the calibration.
 #include "DebugSerial.h"
 #include "Version.h"
 #include <Adc.h>

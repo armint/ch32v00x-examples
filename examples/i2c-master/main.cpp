@@ -5,6 +5,7 @@
 // The helper functions poll the status flags with a timeout. The single-byte read shows the order
 // that the hardware needs: clear ACK, clear ADDR, set STOP, then read the byte.
 // Use a second board with i2c-slave, or an I2C EEPROM with 1-byte memory addresses (for example 24C02).
+// On CH32V208, PC1 and PC2 are not I2C1 pins, so the example does not drive the bus (issue #12).
 #include <DebugSerial.h>
 #include <delaybusywait.h>
 #include <peripherals/GpioPin.h>

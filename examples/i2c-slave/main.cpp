@@ -6,6 +6,7 @@
 // The error interrupt clears the error flags. The LED on PD4 blinks to show that the program runs.
 // The example has no serial output. Connect it to a second board with i2c-master: SDA, SCL and GND,
 // with pull-up resistors on SDA and SCL.
+// On CH32V208, PC1 and PC2 are not I2C1 pins, so the example does not drive the bus (issue #12).
 #include <peripherals/GpioPin.h>
 #include <peripherals/I2C.h>
 #include <startup-hooks.h>
